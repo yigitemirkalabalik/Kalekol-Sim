@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIGILANT-X — Operasyonel Kontrol Paneli</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#030508;--dp:#06090e;--surf:#090d14;--panel:#0c1019;
+  --b1:#121c28;--b2:#1a2838;
+  --green:#00ff88;--glow:rgba(0,255,136,.10);
+  --amber:#ffb700;--red:#ff2244;--blue:#00aaff;--purple:#cc44ff;
+  --text:#7a9ab8;--texth:#ddeeff;--textd:#2e4560;--scan:rgba(0,255,136,.012);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;cursor:crosshair;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--scan) 2px,var(--scan) 3px);pointer-events:none;z-index:9999;}
+.root{display:flex;flex-direction:column;height:100vh;}
+.topbar{height:40px;background:var(--dp);border-bottom:1px solid var(--b1);display:flex;align-items:stretch;flex-shrink:0;z-index:200;position:relative;}
+.main{flex:1;display:flex;overflow:hidden;position:relative;}
+.tb-logo{display:flex;align-items:center;gap:8px;padding:0 14px;border-right:1px solid var(--b1);font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:4px;color:var(--texth);}
+.tb-logo em{color:var(--green);font-style:normal;}
+.tb-dia{width:15px;height:15px;border:1px solid var(--green);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;}
+.tb-dia-dot{width:5px;height:5px;background:var(--green);transform:rotate(-45deg);}
+.tb-nav{display:flex;align-items:stretch;overflow-x:auto;}
+.tbn{display:flex;align-items:center;gap:5px;padding:0 11px;border-right:1px solid var(--b1);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--textd);cursor:pointer;transition:all .15s;white-space:nowrap;position:relative;}
+.tbn:hover{color:var(--text);}
+.tbn.active{color:var(--green);background:var(--glow);}
+.tbn.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--green);}
+.tbn .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.tbn .dot.g{background:var(--green);box-shadow:0 0 4px var(--green);}
+.tbn .dot.a{background:var(--amber);animation:p1 .9s infinite;}
+.tbn .dot.r{background:var(--red);animation:p1 .5s infinite;}
+.tbn .dot.b{background:var(--blue);}
+.tbn .dot.u{background:var(--purple);}
+.tbn .dot.x{background:var(--b2);}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:14px;padding:0 14px;flex-shrink:0;}
+.tb-clock{font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--green);}
+.tb-alert{background:rgba(255,34,68,.15);border:1px solid rgba(255,34,68,.4);color:var(--red);padding:2px 8px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;display:none;animation:p1 .6s infinite;}
+.tb-alert.show{display:block;}
+.sidebar{width:192px;flex-shrink:0;background:var(--dp);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow-y:auto;}
+.sb-cat{font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--textd);padding:6px 12px 4px;border-bottom:1px solid var(--b1);background:var(--bg);}
+.sb-item{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;transition:all .12s;border-left:2px solid transparent;}
+.sb-item:hover{background:rgba(255,255,255,.02);}
+.sb-item.active{background:var(--glow);border-left-color:var(--green);}
+.sb-id{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;color:var(--textd);min-width:28px;}
+.sb-item.active .sb-id{color:var(--green);}
+.sb-info{flex:1;min-width:0;}
+.sb-name{font-size:15px;color:var(--text);font-weight:600;}
+.sb-st{font-family:'Share Tech Mono',monospace;font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-st.g{color:var(--green)}.sb-st.a{color:var(--amber)}.sb-st.r{color:var(--red)}.sb-st.x{color:var(--textd)}
+.sb-led{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.led-g{background:var(--green);box-shadow:0 0 4px var(--green);}
+.led-a{background:var(--amber);animation:p1 1s infinite;}
+.led-r{background:var(--red);animation:p1 .5s infinite;}
+.led-b{background:var(--blue);}
+.led-u{background:var(--purple);}
+.led-x{background:var(--b2);}
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.ph{background:var(--dp);border-bottom:1px solid var(--b1);padding:0 16px;height:44px;display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.ph-id{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;line-height:1;}
+.ph-name{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--texth);}
+.ph-cat{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:1.5px;color:var(--textd);}
+.ph-right{margin-left:auto;display:flex;gap:8px;align-items:center;}
+.pill{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1.5px;padding:3px 8px;border:1px solid;}
+.pill.g{color:var(--green);border-color:rgba(0,255,136,.3);background:rgba(0,255,136,.04);}
+.pill.a{color:var(--amber);border-color:rgba(255,183,0,.3);background:rgba(255,183,0,.04);}
+.pill.r{color:var(--red);border-color:rgba(255,34,68,.3);background:rgba(255,34,68,.04);}
+.pill.x{color:var(--textd);border-color:var(--b2);}
+.tab-bar{display:flex;background:var(--surf);border-bottom:1px solid var(--b1);flex-shrink:0;overflow-x:auto;}
+.tab{padding:9px 15px;font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:1.5px;color:var(--textd);cursor:pointer;transition:all .12s;border-bottom:2px solid transparent;white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.panel-body{flex:1;overflow-y:auto;}
+.tc{display:none;}.tc.active{display:block;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--b1);}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:var(--b1);}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--b1);}
+.card{background:var(--surf);padding:12px 14px;}
+.ct{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:2px;color:var(--textd);margin-bottom:8px;}
+.cv{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;line-height:1;}
+.cv.g{color:var(--green)}.cv.a{color:var(--amber)}.cv.r{color:var(--red)}.cv.b{color:var(--blue)}
+.cs{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--textd);margin-top:3px;}
+.pad{padding:12px 14px;}.pads{padding:8px 12px;}
+.sep{height:1px;background:var(--b1);margin:8px 0;}
+.row{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap;}
+.muted{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--textd);line-height:1.5;}
+.bw{margin:4px 0;}
+.bl{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--textd);margin-bottom:3px;display:flex;justify-content:space-between;}
+.bt{height:3px;background:var(--b1);}
+.bf{height:100%;transition:width .5s;}
+.bf.g{background:var(--green)}.bf.a{background:var(--amber)}.bf.r{background:var(--red)}.bf.b{background:var(--blue)}
+.btn{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:1.5px;padding:6px 12px;cursor:pointer;border:1px solid;background:transparent;transition:all .15s;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px;}
+.btn.g{color:var(--green);border-color:rgba(0,255,136,.3);}
+.btn.g:hover:not(:disabled){background:rgba(0,255,136,.08);}
+.btn.a{color:var(--amber);border-color:rgba(255,183,0,.3);}
+.btn.a:hover:not(:disabled){background:rgba(255,183,0,.08);}
+.btn.r{color:var(--red);border-color:rgba(255,34,68,.3);}
+.btn.r:hover:not(:disabled){background:rgba(255,34,68,.08);}
+.btn.b{color:var(--blue);border-color:rgba(0,170,255,.3);}
+.btn.b:hover:not(:disabled){background:rgba(0,170,255,.08);}
+.btn.u{color:var(--purple);border-color:rgba(204,68,255,.3);}
+.btn.u:hover:not(:disabled){background:rgba(204,68,255,.08);}
+.btn.on{border-width:2px;box-shadow:0 0 10px currentColor;}
+.btn:disabled{opacity:.25;cursor:not-allowed;}
+.btn.sm{font-size:11px;padding:4px 10px;}
+.ab{padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:13px;border-left:2px solid;line-height:1.6;margin:3px 0;}
+.ab.g{border-color:var(--green);background:rgba(0,255,136,.03);color:rgba(0,255,136,.8);}
+.ab.a{border-color:var(--amber);background:rgba(255,183,0,.03);color:rgba(255,183,0,.9);}
+.ab.r{border-color:var(--red);background:rgba(255,34,68,.05);color:rgba(255,34,68,.9);}
+.ab.b{border-color:var(--blue);background:rgba(0,170,255,.03);color:rgba(0,170,255,.8);}
+.ab.x{border-color:var(--b2);color:var(--text);}
+.dt{width:100%;border-collapse:collapse;font-family:'Share Tech Mono',monospace;font-size:12px;}
+.dt th{color:var(--textd);letter-spacing:1.5px;padding:7px 12px;font-size:13px;text-align:left;border-bottom:1px solid var(--b1);background:var(--panel);}
+.dt td{padding:7px 12px;border-bottom:1px solid var(--b1);color:var(--text);font-size:14px;}
+.dt tr:hover td{background:rgba(255,255,255,.015);}
+.dt td.g{color:var(--green)}.dt td.a{color:var(--amber)}.dt td.r{color:var(--red)}.dt td.b{color:var(--blue)}
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b1);}
+.tog-lbl{font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text);}
+.tog{position:relative;width:36px;height:18px;cursor:pointer;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-tr{position:absolute;inset:0;background:var(--b2);transition:.25s;}
+.tog-th{position:absolute;width:12px;height:12px;top:3px;left:3px;background:var(--textd);transition:.25s;}
+.tog input:checked+.tog-tr{background:rgba(0,255,136,.25);}
+.tog input:checked~.tog-th{left:21px;background:var(--green);box-shadow:0 0 6px var(--green);}
+.sl-row{margin:7px 0;}
+.sl-lbl{font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--textd);margin-bottom:3px;display:flex;justify-content:space-between;}
+input[type=range]{width:100%;height:2px;background:var(--b2);appearance:none;cursor:pointer;outline:none;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:10px;height:10px;background:var(--green);box-shadow:0 0 4px var(--green);}
+.logstrip{background:var(--bg);border-top:1px solid var(--b1);height:36px;flex-shrink:0;display:flex;align-items:center;padding:0 12px;gap:10px;overflow:hidden;cursor:default;}
+.log-lbl{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--textd);flex-shrink:0;padding-right:10px;border-right:1px solid var(--b1);}
+.log-msg{font-family:'Share Tech Mono',monospace;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s;}
+.log-msg.g{color:var(--green)}.log-msg.a{color:var(--amber)}.log-msg.r{color:var(--red)}.log-msg.b{color:var(--blue)}
+
+/* ── TOPO MINIMAP ── */
+#mm-wrap{position:absolute;top:8px;right:8px;z-index:150;user-select:none;min-width:180px;min-height:160px;}
+#mm-inner{background:#f5f0dc;border:2px solid #8b7355;box-shadow:0 4px 20px rgba(0,0,0,.5);display:flex;flex-direction:column;height:100%;position:relative;}
+#mm-hdr{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1.5px;color:#5a4030;padding:4px 8px;border-bottom:1px solid #c8b890;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:move;background:#ece7cc;flex-shrink:0;}
+#mm-canvas{display:block;image-rendering:pixelated;flex:1;min-height:0;}
+#mm-ctrl{display:flex;gap:3px;padding:3px 6px;border-top:1px solid #c8b890;background:#ece7cc;align-items:center;flex-shrink:0;flex-wrap:wrap;}
+#mm-ctrl button{font-family:'Share Tech Mono',monospace;font-size:8px;background:#d4c89a;border:1px solid #a89060;color:#5a4030;padding:2px 6px;cursor:pointer;}
+#mm-ctrl button:hover{background:#c8b880;}
+#mm-ctrl .mm-scale-lbl{font-family:'Share Tech Mono',monospace;font-size:8px;color:#5a4030;margin-left:auto;}
+#mm-resize-handle{position:absolute;bottom:0;right:0;width:16px;height:16px;cursor:nwse-resize;z-index:11;}
+#mm-resize-handle::after{content:'';position:absolute;bottom:2px;right:2px;width:0;height:0;border-left:8px solid transparent;border-bottom:8px solid #a89060;}
+/* ── RADIO PANEL ── */
+#radio-wrap{position:absolute;bottom:36px;left:200px;z-index:150;user-select:none;width:300px;}
+#radio-inner{background:var(--dp);border:2px solid var(--b2);box-shadow:0 4px 20px rgba(0,0,0,.5);}
+#radio-hdr{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--green);padding:5px 10px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;cursor:move;background:var(--panel);}
+#radio-body{height:190px;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:2px;background:var(--bg);}
+#radio-input-row{display:flex;gap:4px;padding:5px 6px;border-top:1px solid var(--b1);background:var(--panel);}
+#radio-chan{display:flex;gap:3px;padding:4px 8px;border-bottom:1px solid var(--b1);background:var(--surf);flex-wrap:wrap;align-items:center;}
+.radio-ch{font-family:'Share Tech Mono',monospace;font-size:8px;padding:2px 7px;border:1px solid var(--b2);cursor:pointer;color:var(--textd);}
+.radio-ch.active{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.06);}
+.radio-msg{font-family:'Share Tech Mono',monospace;font-size:8px;padding:3px 7px;border-left:2px solid;line-height:1.5;}
+.radio-msg.out{border-color:var(--green);color:rgba(0,255,136,.85);background:rgba(0,255,136,.03);}
+.radio-msg.in{border-color:var(--blue);color:rgba(0,170,255,.85);background:rgba(0,170,255,.03);}
+.radio-msg.sys{border-color:var(--b2);color:var(--textd);}
+.radio-msg.alert{border-color:var(--red);color:rgba(255,34,68,.9);background:rgba(255,34,68,.04);}
+#radio-text{flex:1;background:var(--b1);border:1px solid var(--b2);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 6px;outline:none;}
+#radio-send{font-family:'Share Tech Mono',monospace;font-size:8px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--green);padding:3px 9px;cursor:pointer;letter-spacing:1px;}
+#radio-send:hover{background:rgba(0,255,136,.2);}
+/* ── HARITA GÖRÜNTÜLEYICI ── */
+#mapview-overlay{position:fixed;inset:0;z-index:500;display:none;background:rgba(0,0,0,.85);align-items:center;justify-content:center;}
+#mapview-overlay.open{display:flex;}
+#mapview-box{background:var(--dp);border:2px solid var(--b1);box-shadow:0 8px 40px rgba(0,0,0,.8);width:min(94vw,960px);height:min(90vh,750px);display:flex;flex-direction:column;}
+#mapview-hdr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--b1);background:var(--panel);flex-shrink:0;}
+#mapview-canvas{flex:1;display:block;width:100%;min-height:0;}
+#mapview-typebar{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--b1);background:var(--surf);flex-shrink:0;flex-wrap:wrap;}
+.mvt-btn{font-family:'Share Tech Mono',monospace;font-size:9px;padding:4px 12px;border:1px solid var(--b2);background:transparent;color:var(--textd);cursor:pointer;letter-spacing:1px;}
+.mvt-btn.active{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.06);}
+/* ── LOG FADE ANIMATION ── */
+@keyframes logFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.log-msg{transition:color .2s;}
+
+/* ── FUSION CARDS ── */
+.fc{background:var(--surf);border:1px solid var(--b1);margin:4px 0;padding:8px 12px;}
+/* FUSION prominent in nav */
+#nav-FUSION{background:rgba(0,255,136,.06);border-left:2px solid var(--green);}
+#nav-FUSION.active{background:rgba(0,255,136,.14);}
+#sb-FUSION{background:rgba(0,255,136,.05);}
+#sb-FUSION.active{background:rgba(0,255,136,.1);}
+.fc.crit{border-color:rgba(255,34,68,.4);border-left:3px solid var(--red);}
+.fc.high{border-color:rgba(255,183,0,.3);border-left:3px solid var(--amber);}
+.fc.ok{border-left:3px solid var(--b2);}
+.fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.fc-id-row{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--textd);}
+.fc-desc{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;color:var(--texth);}
+.fc-lvl{font-family:'Share Tech Mono',monospace;font-size:11px;padding:2px 6px;border:1px solid;display:inline-block;}
+.fc-lvl.r{color:var(--red);border-color:rgba(255,34,68,.35);}
+.fc-lvl.a{color:var(--amber);border-color:rgba(255,183,0,.35);}
+.fc-body{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+.fs-dot{width:26px;height:26px;border:1px solid;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:10px;position:relative;flex-direction:column;}
+.fs-dot.on{border-color:var(--green);color:var(--green);}
+.fs-dot.mid{border-color:var(--amber);color:var(--amber);}
+.fs-dot.off{border-color:var(--b2);color:var(--textd);}
+.fs-pct{font-family:'Share Tech Mono',monospace;font-size:5px;position:absolute;bottom:1px;right:2px;}
+.fc-fus{flex:1;min-width:110px;}
+.fc-fus-bar{height:5px;background:var(--b1);margin-bottom:2px;}
+.fc-fus-fill{height:100%;transition:width .4s;}
+.fc-fus-val{font-family:'Bebas Neue',sans-serif;font-size:16px;}
+.fc-fus-lbl{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--textd);}
+.fc-eta{text-align:right;min-width:50px;}
+.fc-eta-v{font-family:'Bebas Neue',sans-serif;font-size:22px;}
+.fc-eta-l{font-family:'Share Tech Mono',monospace;font-size:6px;color:var(--textd);}
+.fc-acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+
+/* ── SOLDIER ── */
+.sol{background:var(--surf);border:1px solid var(--b1);padding:10px 12px;margin:4px 0;}
+.sol.ok{border-left:3px solid var(--green);}
+.sol.warn{border-left:3px solid var(--amber);}
+.sol.down{border-left:3px solid var(--red);opacity:.75;}
+.sol-h{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.sol-cs{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--texth);}
+.sol-role{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--textd);}
+.sol-st{font-family:'Share Tech Mono',monospace;font-size:12px;padding:2px 7px;border:1px solid;margin-left:auto;}
+.sol-st.g{color:var(--green);border-color:rgba(0,255,136,.35);}
+.sol-st.a{color:var(--amber);border-color:rgba(255,183,0,.35);}
+.sol-st.r{color:var(--red);border-color:rgba(255,34,68,.35);}
+.sol-m{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--b1);}
+.sol-mi{background:var(--panel);padding:5px 7px;}
+.sol-mi-l{font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--textd);margin-bottom:2px;}
+.sol-mi-v{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;}
+.sol-mi-v.g{color:var(--green)}.sol-mi-v.a{color:var(--amber)}.sol-mi-v.r{color:var(--red)}.sol-mi-v.b{color:var(--blue)}
+.sol-tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.sol-tag{font-family:'Share Tech Mono',monospace;font-size:12px;padding:2px 6px;background:var(--b1);border:1px solid var(--b2);color:var(--textd);}
+.aesa-g{display:flex;gap:2px;background:var(--b1);}
+.aesa-p{flex:1;background:var(--surf);padding:10px;text-align:center;}
+.aesa-ang{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--green);}
+.aesa-lbl{font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--textd);margin-top:2px;}
+@keyframes p1{0%,100%{opacity:1}50%{opacity:.25}}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--b2);}
+
+</style>
+</head>
+<body>
+<div class="root">
+
+<div class="topbar">
+  <div class="tb-logo"><div class="tb-dia"><div class="tb-dia-dot"></div></div>VIGILANT<em>-X</em></div>
+  <div class="tb-nav" id="tb-nav"></div>
+  <div class="tb-right">
+    <div class="tb-alert" id="tb-alert">⚠ TEHDİT</div>
+    <button onclick="toggleRadio()" style="font-family:'Share Tech Mono',monospace;font-size:8px;background:rgba(0,170,255,.08);border:1px solid rgba(0,170,255,.25);color:var(--blue);padding:2px 8px;cursor:pointer;letter-spacing:1px;">📡 TELSİZ</button>
+    <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--textd)">GÖREV</span>
+    <div class="tb-clock" id="tb-clock">00:00:00</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content-area"></div>
+
+  <!-- TOPOGRAPHIC MINIMAP -->
+  <div id="mm-wrap" style="width:260px;height:240px;">
+    <div id="mm-inner">
+      <div id="mm-hdr">
+        <span>TAKTİK HARİTA</span>
+        <span id="mm-scl">1:4000m</span>
+        <button onclick="openMapView()" style="font-family:'Share Tech Mono',monospace;font-size:7px;background:#c8b880;border:1px solid #a89060;color:#5a4030;padding:1px 5px;cursor:pointer;">⛶</button>
+      </div>
+      <div id="mm-type-bar" style="display:flex;gap:2px;padding:3px 5px;background:#ece7cc;border-bottom:1px solid #c8b890;flex-shrink:0;">
+        <button class="mm-type-btn active" onclick="setMiniMapType('topo',this)" data-mt="topo" style="font-family:'Share Tech Mono',monospace;font-size:7px;background:#d4c89a;border:1px solid #a89060;color:#5a4030;padding:1px 5px;cursor:pointer;">İZO</button>
+        <button class="mm-type-btn" onclick="setMiniMapType('physical',this)" data-mt="physical" style="font-family:'Share Tech Mono',monospace;font-size:7px;background:#d4c89a;border:1px solid #a89060;color:#5a4030;padding:1px 5px;cursor:pointer;">FİZ</button>
+        <button class="mm-type-btn" onclick="setMiniMapType('satellite',this)" data-mt="satellite" style="font-family:'Share Tech Mono',monospace;font-size:7px;background:#d4c89a;border:1px solid #a89060;color:#5a4030;padding:1px 5px;cursor:pointer;">UYD</button>
+        <button class="mm-type-btn" onclick="setMiniMapType('radar',this)" data-mt="radar" style="font-family:'Share Tech Mono',monospace;font-size:7px;background:#d4c89a;border:1px solid #a89060;color:#5a4030;padding:1px 5px;cursor:pointer;">RDR</button>
+      </div>
+      <canvas id="mm-canvas" width="240" height="200" style="width:100%;height:100%;"></canvas>
+      <div id="mm-ctrl">
+        <button onclick="mmZ(-1)">−</button>
+        <button onclick="mmZ(1)">+</button>
+        <button onclick="mmR()">↺</button>
+        <button onclick="mmResizeToggle()">▣</button>
+        <span class="mm-scale-lbl" id="mm-scl-ctrl">Pan: sürükle</span>
+      </div>
+      <div id="mm-resize-handle" title="Boyutlandır"></div>
+    </div>
+  </div>
+
+  <!-- RADIO / TELSIZ PANELİ -->
+  <div id="radio-wrap">
+    <div id="radio-inner">
+      <div id="radio-hdr">
+        <span>📡 TELSIZ / MESAJLAŞma</span>
+        <span id="radio-status" style="color:var(--green);font-size:7px;">● AKTİF</span>
+        <button onclick="document.getElementById('radio-wrap').style.display='none'" style="font-family:'Share Tech Mono',monospace;font-size:8px;background:transparent;border:1px solid var(--b2);color:var(--textd);padding:1px 5px;cursor:pointer;">✕</button>
+      </div>
+      <div id="radio-chan">
+        <span style="font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--textd);margin-right:4px;">KANAL:</span>
+        <div class="radio-ch active" onclick="selectRadioCh(this,'TAKIM')">TAKIM</div>
+        <div class="radio-ch" onclick="selectRadioCh(this,'KOMUTA')">KOMUTA</div>
+        <div class="radio-ch" onclick="selectRadioCh(this,'ACİL')">ACİL</div>
+        <div class="radio-ch" onclick="selectRadioCh(this,'K1')">K1</div>
+        <div class="radio-ch" onclick="selectRadioCh(this,'K2')">K2</div>
+      </div>
+      <div id="radio-body"></div>
+      <div id="radio-input-row">
+        <input id="radio-text" type="text" placeholder="Mesaj yaz..." onkeydown="if(event.key==='Enter')sendRadio()">
+        <button id="radio-send" onclick="sendRadio()">GÖNDER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARİTA GÖRÜNTÜLEYICI OVERLAY -->
+  <div id="mapview-overlay">
+    <div id="mapview-box">
+      <div id="mapview-hdr">
+        <div class="ph-id" style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--green);">HARİTA</div>
+        <div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--texth);">TAKTİK HARİTA SİSTEMİ</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--textd);">A6 SAHASAL GEOReferanslı Görüntü</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+          <span id="mv-scl" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--textd);">1:4000m</span>
+          <button onclick="closeMapView()" style="font-family:'Share Tech Mono',monospace;font-size:9px;background:rgba(255,34,68,.1);border:1px solid rgba(255,34,68,.3);color:var(--red);padding:4px 12px;cursor:pointer;">✕ KAPAT</button>
+        </div>
+      </div>
+      <div id="mapview-typebar">
+        <button class="mvt-btn active" onclick="setMapType('topo',this)" data-mt="topo">İZOHİPS</button>
+        <button class="mvt-btn" onclick="setMapType('physical',this)" data-mt="physical">FİZİKİ</button>
+        <button class="mvt-btn" onclick="setMapType('satellite',this)" data-mt="satellite">UYDU</button>
+        <button class="mvt-btn" onclick="setMapType('radar',this)" data-mt="radar">RADAR</button>
+        <div style="margin-left:auto;display:flex;gap:4px;align-items:center;">
+          <button style="font-family:'Share Tech Mono',monospace;font-size:8px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.25);color:var(--green);padding:3px 8px;cursor:pointer;" onclick="mvZoom(1.3)">+</button>
+          <button style="font-family:'Share Tech Mono',monospace;font-size:8px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.25);color:var(--green);padding:3px 8px;cursor:pointer;" onclick="mvZoom(0.77)">−</button>
+          <button style="font-family:'Share Tech Mono',monospace;font-size:8px;background:rgba(0,170,255,.08);border:1px solid rgba(0,170,255,.25);color:var(--blue);padding:3px 8px;cursor:pointer;" onclick="mvReset()">↺ SIFIRLA</button>
+        </div>
+      </div>
+      <canvas id="mapview-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="logstrip">
+  <div class="log-lbl">SİSTEM LOGU</div>
+  <div class="log-msg g" id="log-msg">A6 Veri Füzyon Merkezi aktif. Tüm sensörler nominal.</div>
+</div>
+
+</div><!-- /root -->
+<script>
+
+// ═══════════════════════════════════════════
+//  WORLD & CONSTANTS
+// ═══════════════════════════════════════════
+const WLD={W:4000,H:4000,cx:2000,cy:2000}; // meters
+let entities=[],soldiers=[],missionSec=0,nextId=1,spawnTimer=55;
+const combatLog=[]; // persistent engagement log {time,id,type,wpn,result,x,y,fs}
+const killEffects=[]; // map explosion effects {x,y,born,radius,color,label}
+let a4AirTgt={x:2000,y:2000},a4GndTgt={x:2000,y:2000};
+setInterval(()=>{
+  if(SN.A4.deployed){const t=entities.find(e=>e.state==='approaching'&&e.conf);a4AirTgt=t?{x:t.x,y:t.y}:{x:WLD.cx+(Math.random()-.5)*1600,y:WLD.cy+(Math.random()-.5)*1600};}
+  if(SN.A4.groundDeployed){const t=entities.find(e=>e.state==='approaching'&&(e.sr.A5||0)>0.5);a4GndTgt=t?{x:t.x+(Math.random()-.5)*200,y:t.y+(Math.random()-.5)*200}:{x:WLD.cx+(Math.random()-.5)*600,y:WLD.cy+(Math.random()-.5)*600};}
+},6000);
+let lastTs=0,mmZoom=1,mmOX=0,mmOY=0;
+
+// Threat type definitions
+const TT=[
+  {type:'DRONE_SURU',label:'Sürü İHA',       icon:'◆',sp:{A1:.92,A2:.88,A3:.30,A4:.90,A5:.35},lvl:'KRİTİK',spd:60, kr:80 },
+  {type:'KAMİKAZE', label:'Kamikaze İHA',    icon:'▲',sp:{A1:.88,A2:.85,A3:.20,A4:.85,A5:.25},lvl:'KRİTİK',spd:90, kr:80 },
+  {type:'PİYADE',   label:'Silahlı Grup',    icon:'●',sp:{A1:.55,A2:.70,A3:.85,A4:.80,A5:.88},lvl:'YÜKSEK',spd:8,  kr:400},
+  {type:'HAVAN',    label:'Havan Mevzii',    icon:'■',sp:{A1:.65,A2:.75,A3:.88,A4:.90,A5:.72},lvl:'KRİTİK',spd:2,  kr:600},
+  {type:'ARAÇ',     label:'Silahlı Araç',    icon:'◉',sp:{A1:.82,A2:.55,A3:.60,A4:.78,A5:.80},lvl:'YÜKSEK',spd:35, kr:250},
+  {type:'TÜNEL',    label:'Tünel Kazısı',    icon:'▼',sp:{A1:.08,A2:.10,A3:.22,A4:.55,A5:.95},lvl:'ORTA',  spd:0,  kr:200},
+  {type:'SİVİL',   label:'Sivil Geçiş',     icon:'○',sp:{A1:.38,A2:.25,A3:.42,A4:.55,A5:.40},lvl:'DÜŞÜK', spd:5,  kr:0  },
+  {type:'DECOY',    label:'RF Sahtekar',     icon:'◇',sp:{A1:.15,A2:.78,A3:.12,A4:.10,A5:.08},lvl:'ORTA',  spd:20, kr:0  },
+];
+
+// Sensor state
+const SN={
+  A1:{online:true,noise:.06,weight:1.0},
+  A2:{online:true,noise:.10,weight:1.0},
+  A3:{online:true,noise:.08,weight:1.0},
+  A4:{online:true,noise:.12,weight:.7,deployed:false,groundDeployed:false,airBattery:100,groundBattery:100,lastAirRotation:Date.now(),lastGroundRotation:Date.now(),airX:2000,airY:2000,gndX:2000,gndY:2000},
+  A5:{online:true,noise:.07,weight:1.0},
+};
+
+// Weapon state
+const WPN={
+  Y1:{ammo:{ap:220,hb:450,ab:80},temp:38,mode:'Tekli',locked:null,online:true,maxAmmo:{ap:220,hb:450,ab:80}},
+  Y2:{deployed:false,battery:100,armed:false,target:null,online:true,posX:WLD.cx,posY:WLD.cy,stockCount:3},
+  Y3:{ammo:1200,roeRange:800,roeActive:true,online:true,maxAmmo:1200},
+  Y4:{battery:92,ammoLoad:88,docking:false,online:true,supplyAP:180,supplyHB:300,supplyGatling:800},
+};
+const EW={
+  E1:{active:false,mode:'Stroboskop',power:40},
+  E2:{active:false,mode:'Yüksek_Frekans',angle:5},
+  E3:{active:false,mode:'REAKTİF_JAMMING',beam:'Dar'},
+};
+
+// A3 nodes scattered around the map (meters from center)
+const A3N=Array.from({length:7},(_,i)=>({
+  id:'SN-0'+(i+1),bat:60+Math.floor(Math.random()*38),link:70+Math.floor(Math.random()*28),
+  mode:i>4?'DERİN UYKU':'AKTİF GÖZLEM',
+  px:WLD.cx+(Math.random()-.5)*1700,
+  py:WLD.cy+(Math.random()-.5)*1700,
+  alert:false
+}));
+
+// ── SOLDIERS ──
+const ROLES=['Tüfekçi','Tüfekçi','Nişancı','Operatör','Lojistik','Komutan'];
+const CALLSIGNS=['KARTAL-1','KARTAL-2','KARTAL-3','KARTAL-4','KARTAL-5','KARTAL-6'];
+function initSoldiers(){
+  soldiers=CALLSIGNS.map((cs,i)=>({
+    id:'SOL-'+String(i+1).padStart(2,'0'),callsign:cs,role:ROLES[i],
+    status:'AKTİF',battery:82+Math.floor(Math.random()*16),
+    ammo:26+Math.floor(Math.random()*6),health:100,psych:100,
+    posX:WLD.cx+(Math.random()-.5)*80,posY:WLD.cy+(Math.random()-.5)*80,
+    mode:i===2?'Füzyon Modu':'Normal',a6Link:true,droneActive:i===3,lastUp:0,
+    deployed:true,  // true = on map, false = in barracks (recharing)
+    targetX:null,targetY:null,  // patrol target
+    returning:false,  // returning to base
+  }));
+}
+
+// ═══════════════════════════════════════════
+//  SIMULATION LOOP
+// ═══════════════════════════════════════════
+function simLoop(ts){
+  const dt=Math.min((ts-lastTs)/1000,.12);
+  lastTs=ts; missionSec+=dt; spawnTimer-=dt;
+  if(spawnTimer<=0){const aliveCount=entities.filter(e=>e.state==='approaching'||e.state==='engaged').length;if(aliveCount<4)spawnThreat();spawnTimer=50*(0.9+Math.random()*.8);}
+
+  entities.forEach(e=>{
+    if(e.state==='killed')return;
+    const dx=WLD.cx-e.x,dy=WLD.cy-e.y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d>5&&e.spd>0){
+      const tt_type=TT[e.ti].type;
+      const isDrone=tt_type==='DRONE_SURU'||tt_type==='KAMİKAZE';
+      // Get terrain height at current position
+      const tx=Math.floor((e.x/WLD.W)*TERRAIN.W),ty=Math.floor((e.y/WLD.H)*TERRAIN.H);
+      const txc=Math.max(0,Math.min(TERRAIN.W-1,tx)),tyc=Math.max(0,Math.min(TERRAIN.H-1,ty));
+      const elev=TERRAIN.data[tyc*TERRAIN.W+txc];
+      // Movement speed modifier based on terrain and unit type
+      let terrainFactor=1.0;
+      if(!isDrone){
+        if(elev>600){terrainFactor=0.0;} // impassable peaks for ground units
+        else if(elev>450){terrainFactor=0.15;} // very slow on steep mountain  
+        else if(elev>300){terrainFactor=0.40;} // slow on hills
+        else if(elev>160){terrainFactor=0.70;} // moderate slope
+        else terrainFactor=1.0;
+        // vehicles even worse on rough terrain
+        if(tt_type==='ARAÇ'&&elev>250){terrainFactor*=0.5;}
+      }
+      // For ground units: try to find lower adjacent path (simple valley-following)
+      let moveX=dx/d, moveY=dy/d;
+      if(!isDrone&&elev>250){
+        // Sample 3 direction candidates and pick lowest terrain
+        const candidates=[[dx/d,dy/d],[-dy/d,dx/d],[dy/d,-dx/d]];
+        let bestElev=elev,bestDir=[dx/d,dy/d];
+        candidates.forEach(([cx2,cy2])=>{
+          const nx=Math.floor(((e.x+cx2*50)/WLD.W)*TERRAIN.W);
+          const ny=Math.floor(((e.y+cy2*50)/WLD.H)*TERRAIN.H);
+          const nxc=Math.max(0,Math.min(TERRAIN.W-1,nx)),nyc=Math.max(0,Math.min(TERRAIN.H-1,ny));
+          const ne=TERRAIN.data[nyc*TERRAIN.W+nxc];
+          if(ne<bestElev){bestElev=ne;bestDir=[cx2,cy2];}
+        });
+        moveX=bestDir[0];moveY=bestDir[1];
+      }
+      const s=e.spd*dt*.5*terrainFactor;
+      if(terrainFactor>0){e.x+=moveX*s;e.y+=moveY*s;}
+    }
+    e.dist=d;
+    // sensor readings
+    const prof=TT[e.ti].sp;
+    ['A1','A2','A3','A4','A5'].forEach(sid=>{
+      if(!SN[sid].online){e.sr[sid]=0;return;}
+      let v=prof[sid]||0;
+      if(sid==='A4'&&!SN.A4.deployed)v*=.3;
+      if(sid==='A5'&&d>2000)v*=Math.max(.2,1-(d-2000)/2000);
+      e.sr[sid]=Math.max(0,Math.min(1,v+(Math.random()-.5)*SN[sid].noise));
+    });
+    // fusion
+    let ws=0,wv=0;
+    ['A1','A2','A3','A4','A5'].forEach(sid=>{ws+=SN[sid].weight;wv+=e.sr[sid]*SN[sid].weight;});
+    e.fs=ws>0?Math.round(wv/ws*100):0;
+    if(e.spd>0)e.eta=d>0?Math.round(d/(e.spd*.2778)):0;
+    // auto confirm
+    if(e.fs>=75&&!e.conf&&e.state==='approaching'&&TT[e.ti].kr>0){
+      e.conf=true;
+      sysLog(`[ FÜZYON ] ${e.id} ONAYLI — ${TT[e.ti].label} %${e.fs}. Angajman hazır.`,'r');
+      trigAlert();
+    }
+    // A3 proximity
+    A3N.forEach(n=>{
+      const nd=Math.sqrt((n.px-e.x)**2+(n.py-e.y)**2);
+      if(nd<250&&e.state==='approaching')n.alert=true;
+    });
+    // reached karakol
+    if(d<120&&e.state==='approaching'){
+      e.state='missed';
+      if(TT[e.ti].kr>0){
+        soldiers.forEach(s=>{
+          const sd=Math.sqrt((s.posX-WLD.cx)**2+(s.posY-WLD.cy)**2);
+          if(sd<TT[e.ti].kr){const dmg=Math.floor((1-sd/TT[e.ti].kr)*55+Math.random()*20);s.health=Math.max(0,s.health-dmg);s.psych=Math.max(0,s.psych-12);if(s.health<=0)s.status='YARALANDI';}
+        });
+      }
+      const reachTime=new Date().toLocaleTimeString('tr',{hour12:false});
+      sysLog(`[ HASAR ] ${e.id} KARAKOLA ULASTI — ${TT[e.ti].label} · Savunma hattı asildi · ${reachTime}`,'r');
+      combatLog.unshift({time:reachTime,id:e.id,type:TT[e.ti].label,wpn:'—',result:'KARAKOLA ULASTI',x:Math.round(e.x),y:Math.round(e.y),fs:e.fs});
+      if(combatLog.length>50)combatLog.pop();
+      killEffects.push({x:WLD.cx+(Math.random()-0.5)*80,y:WLD.cy+(Math.random()-0.5)*80,born:missionSec,radius:0,maxR:80,color:'#ff2244',label:e.id+' HIT',wpn:'HIT'});
+      trigAlert();
+    }
+    // Y3 auto
+    if(WPN.Y3.roeActive&&e.state==='approaching'&&d<WPN.Y3.roeRange){
+      const t=TT[e.ti].type;
+      if(t==='DRONE_SURU'||t==='KAMİKAZE'||t==='HAVAN')doEngage(e.id,'Y3');
+    }
+  });
+
+  if(WPN.Y1.temp>38)WPN.Y1.temp=Math.max(38,WPN.Y1.temp-dt*2);
+  soldiers.forEach(s=>{
+    s.battery=Math.max(0,s.battery-dt*.003);
+    s.lastUp+=dt;
+    // ammo drain if in engaged sector
+    const inZone=entities.some(e=>e.state==='approaching'&&e.conf&&Math.sqrt((s.posX-WLD.cx)**2+(s.posY-WLD.cy)**2)<300);
+    if(inZone&&Math.random()<0.003)s.ammo=Math.max(0,s.ammo-1);
+    // psych slow recovery
+    if(s.psych<100&&!entities.some(e=>e.state==='approaching'&&e.conf))s.psych=Math.min(100,s.psych+dt*.05);
+    // soldier movement: patrol or return
+    if(s.deployed){
+      if(s.returning){
+        // heading back to base
+        const rdx=WLD.cx-s.posX,rdy=WLD.cy-s.posY,rd=Math.sqrt(rdx*rdx+rdy*rdy);
+        if(rd>30){s.posX+=rdx/rd*8*dt;s.posY+=rdy/rd*8*dt;}
+        else{
+          // reached base - recharge & restock
+          s.deployed=false;s.returning=false;
+          s.battery=100;s.ammo=32;s.health=Math.min(100,s.health+20);
+          s.psych=Math.min(100,s.psych+15);
+          sysLog('[ I ] '+s.callsign+' karakola döndü — İkmal tamamlandı.','g');
+          if(ST.sys==='I')updateSoldiers();
+        }
+      } else {
+        // gentle random patrol drift
+        if(!s.targetX||Math.abs(s.posX-s.targetX)<20){
+          s.targetX=WLD.cx+(Math.random()-.5)*400;
+          s.targetY=WLD.cy+(Math.random()-.5)*400;
+        }
+        const pdx=s.targetX-s.posX,pdy=s.targetY-s.posY,pd=Math.sqrt(pdx*pdx+pdy*pdy);
+        if(pd>5){s.posX+=pdx/pd*5*dt;s.posY+=pdy/pd*5*dt;}
+        // auto-return when battery low
+        if(s.battery<15&&!s.returning){s.returning=true;sysLog('[ I ] '+s.callsign+' batarya kritik — Karakola dönüyor.','a');}
+      }
+    }
+  });
+  // Y2 position update
+  if(WPN.Y2.deployed&&WPN.Y2.target){
+    const tgt=entities.find(x=>x.id===WPN.Y2.target);
+    if(tgt&&tgt.state!=='killed'){
+      const dx2=tgt.x-WPN.Y2.posX,dy2=tgt.y-WPN.Y2.posY,d2=Math.sqrt(dx2*dx2+dy2*dy2);
+      if(d2>20){WPN.Y2.posX+=dx2/d2*120*dt;WPN.Y2.posY+=dy2/d2*120*dt;}
+      else{// impact
+        WPN.Y2.deployed=false;WPN.Y2.armed=false;WPN.Y2.stockCount=Math.max(0,WPN.Y2.stockCount-1);
+        tgt.state='killed';
+        const y2Time=new Date().toLocaleTimeString('tr',{hour12:false});
+        const y2Msg='[ Y2 ] '+tgt.id+' KAMİKAZE İSABETİ — '+TT[tgt.ti].label+' imha edildi · '+y2Time;
+        sysLog(y2Msg,'g');
+        combatLog.unshift({time:y2Time,id:tgt.id,type:TT[tgt.ti].label,wpn:'Y2',result:'KAMİKAZE İSABET',x:Math.round(tgt.x),y:Math.round(tgt.y),fs:tgt.fs});
+        if(combatLog.length>50)combatLog.pop();
+        killEffects.push({x:tgt.x,y:tgt.y,born:missionSec,radius:0,maxR:55,color:'#ff6600',label:tgt.id,wpn:'Y2'});
+      }
+    } else if(!tgt||tgt.state==='killed'){
+      WPN.Y2.deployed=false;WPN.Y2.armed=false;
+    }
+  }
+  // A4 battery drain
+  if(SN.A4.deployed)SN.A4.airBattery=Math.max(0,SN.A4.airBattery-dt*.006);
+  if(SN.A4.groundDeployed)SN.A4.groundBattery=Math.max(0,SN.A4.groundBattery-dt*.003);
+  // A4 position movement
+  if(SN.A4.deployed){
+    const adx=a4AirTgt.x-SN.A4.airX,ady=a4AirTgt.y-SN.A4.airY,ad=Math.sqrt(adx*adx+ady*ady);
+    if(ad>15){SN.A4.airX+=adx/ad*180*dt;SN.A4.airY+=ady/ad*180*dt;}
+  }
+  if(SN.A4.groundDeployed){
+    const gdx=a4GndTgt.x-SN.A4.gndX,gdy=a4GndTgt.y-SN.A4.gndY,gd=Math.sqrt(gdx*gdx+gdy*gdy);
+    if(gd>15){SN.A4.gndX+=gdx/gd*12*dt;SN.A4.gndY+=gdy/gd*12*dt;}
+  }
+  // A4 auto-rotation
+  if(SN.A4.deployed&&(Date.now()-SN.A4.lastAirRotation)>=3600000){
+    SN.A4.deployed=false;SN.A4.airBattery=100;SN.A4.lastAirRotation=Date.now();
+    sysLog('[ A4-A ] Saatlik devriye degisimi -- Hangara donuldu. Yeniden sarj basladi.','a');
+    setTimeout(()=>{SN.A4.deployed=true;SN.A4.lastAirRotation=Date.now();sysLog('[ A4-A ] Yeni vardiya cikis yapti.','g');},30000);
+  }
+  if(SN.A4.groundDeployed&&(Date.now()-SN.A4.lastGroundRotation)>=7200000){
+    SN.A4.groundDeployed=false;SN.A4.groundBattery=100;SN.A4.lastGroundRotation=Date.now();
+    sysLog('[ A4-G ] 2 saatlik devriye tamamlandi -- Hangara donuldu.','a');
+    setTimeout(()=>{SN.A4.groundDeployed=true;SN.A4.lastGroundRotation=Date.now();if(!SN.A4.groundPosX){SN.A4.groundPosX=WLD.cx+(Math.random()-.5)*60;SN.A4.groundPosY=WLD.cy+(Math.random()-.5)*60;}sysLog('[ A4-G ] Yeni kara devriyesi basladi.','g');},60000);
+  }
+  // Prune old killed entities
+  if(entities.length>14){const alive=entities.filter(e=>e.state!=='killed');const dead=entities.filter(e=>e.state==='killed').slice(-3);entities=[...alive,...dead];}
+  // Age kill effects — grow radius then fade out after 3s
+  for(let i=killEffects.length-1;i>=0;i--){
+    const ke=killEffects[i];
+    const age=missionSec-ke.born;
+    ke.radius=Math.min(ke.maxR, age*ke.maxR*1.2); // expand fast
+    ke.alpha=Math.max(0, 1-age/3.0);              // fade over 3s
+    if(age>3)killEffects.splice(i,1);             // remove old
+  }
+
+  drawTopoMinimap();
+  if(ST.sys==='FUSION')updateFusLive();
+  if(ST.sys==='I')updateSoldiers();
+  const mvOv=document.getElementById('mapview-overlay');
+  if(mvOv&&mvOv.classList.contains('open'))drawMapView();
+  requestAnimationFrame(simLoop);
+}
+
+function spawnThreat(){
+  const ang=Math.random()*Math.PI*2;
+  const edgeDist=1820+Math.random()*100;
+  const ti=Math.floor(Math.random()*TT.length);
+  const e={
+    id:'TGT-'+String(nextId++).padStart(3,'0'),ti,
+    x:WLD.cx+Math.cos(ang)*edgeDist,y:WLD.cy+Math.sin(ang)*edgeDist,
+    spd:TT[ti].spd,dist:edgeDist,state:'approaching',
+    sr:{A1:0,A2:0,A3:0,A4:0,A5:0},fs:0,conf:false,engBy:[],eta:0,
+  };
+  entities.push(e);
+  sysLog(`[ A6 ] Yeni tespit: ${e.id} — ${TT[ti].label}. Füzyon analizi başladı.`,'a');
+}
+
+function doEngage(id,wpn){
+  const e=entities.find(x=>x.id===id);
+  if(!e||e.state!=='approaching')return;
+  if(wpn==='Y3'&&e.engBy.includes('Y3'))return;
+  if(wpn==='Y2'){WPN.Y2.posX=WLD.cx+(Math.random()-.5)*40;WPN.Y2.posY=WLD.cy+(Math.random()-.5)*40;}
+  e.engBy.push(wpn);e.state='engaged';
+  let hit=wpn==='Y1'?.83:wpn==='Y2'?.89:wpn==='Y3'?.70:wpn==='E1'?.63:.60;
+  if(e.engBy.some(w=>w==='E1'||w==='E3'))hit=Math.min(.97,hit+.12);
+  setTimeout(()=>{
+    if(e.state!=='engaged')return;
+    if(Math.random()<hit){
+      e.state='killed';
+      const killTime=new Date().toLocaleTimeString('tr',{hour12:false});
+      const killCoord=`${Math.round(e.x)}m,${Math.round(e.y)}m`;
+      const killMsg=`[ ${wpn} ] ${e.id} ETKISIZ KILINIDI — ${TT[e.ti].label} · Konum:(${killCoord}) · Füzyon:%${e.fs} · ${killTime}`;
+      sysLog(killMsg,'g');
+      combatLog.unshift({time:killTime,id:e.id,type:TT[e.ti].label,wpn,result:'İMHA',x:Math.round(e.x),y:Math.round(e.y),fs:e.fs});
+      if(combatLog.length>50)combatLog.pop();
+      // Map explosion effect
+      killEffects.push({x:e.x,y:e.y,born:missionSec,radius:0,maxR:TT[e.ti].kr>300?60:35,color:wpn==='Y2'?'#ff6600':'#ff2244',label:e.id,wpn});
+      if(wpn==='Y1'){const shots=WPN.Y1.mode==='Tam Otomatik'?28:WPN.Y1.mode==='Darbeli (Burst)'?14:6;WPN.Y1.ammo.ap=Math.max(0,WPN.Y1.ammo.ap-shots);WPN.Y1.temp=Math.min(100,WPN.Y1.temp+12+Math.random()*6);if(WPN.Y1.ammo.ap<40)sysLog('[ Y1 ] ⚠ 30mm AP AZALDI: '+WPN.Y1.ammo.ap+' mermi','a');if(WPN.Y1.ammo.ap===0)sysLog('[ Y1 ] ⚠⚠ 30mm AP BİTTİ — Y4 İKMAL ZORUNLU!','r');}
+      if(wpn==='Y3'){const burst=TT[e.ti].type==='DRONE_SURU'?30:(TT[e.ti].type==='KAMİKAZE'?18:22);WPN.Y3.ammo=Math.max(0,WPN.Y3.ammo-burst);if(WPN.Y3.ammo<200)sysLog('[ Y3 ] ⚠ GALLİNG MERMİSİ AZALDI: '+WPN.Y3.ammo,'a');if(WPN.Y3.ammo===0){WPN.Y3.roeActive=false;sysLog('[ Y3 ] ⚠⚠ GALLİNG MERMI BİTTİ — ROE DEVREDİŞI!','r');}}
+    }else{
+      e.state='approaching';
+      const missTime=new Date().toLocaleTimeString('tr',{hour12:false});
+      sysLog(`[ ${wpn} ] ${e.id} ISKALANDI — ${TT[e.ti].label} ilerlemeye devam ediyor · Mesafe:${Math.round(e.dist)}m · ${missTime}`,'a');
+      combatLog.unshift({time:missTime,id:e.id,type:TT[e.ti].label,wpn,result:'ISKALANDI',x:Math.round(e.x),y:Math.round(e.y),fs:e.fs});
+      if(combatLog.length>50)combatLog.pop();
+    }
+  },1800);
+}
+// Y2 launch helper — fires Y2 and navigates to Y2 panel
+function fusLaunchY2(id){
+  const e=entities.find(x=>x.id===id);
+  if(!e||e.state!=='approaching'||WPN.Y2.deployed)return;
+  WPN.Y2.posX=WLD.cx+(Math.random()-.5)*40;
+  WPN.Y2.posY=WLD.cy+(Math.random()-.5)*40;
+  WPN.Y2.deployed=true;WPN.Y2.target=id;WPN.Y2.battery=78;
+  e.engBy.push('Y2');e.state='engaged';
+  sysLog('[ Y2 ] FIRLATILDI: '+id+' kilitlendi.','r');
+  switchSys('Y2');
+}
+
+
+// ═══════════════════════════════════════════
+//  TOPOGRAPHIC MINIMAP
+// ═══════════════════════════════════════════
+// Terrain height field — generated once
+const TERRAIN=(function(){
+  const W=80,H=80;
+  const h=new Float32Array(W*H);
+  // Place several elevation peaks
+  const peaks=[
+    {x:20,y:15,elev:780,r:22},{x:55,y:20,elev:650,r:18},
+    {x:40,y:35,elev:420,r:25},{x:15,y:50,elev:520,r:16},
+    {x:65,y:55,elev:380,r:20},{x:30,y:65,elev:290,r:14},
+    {x:55,y:70,elev:220,r:18},{x:72,y:35,elev:310,r:12},
+    {x:8,y:30,elev:240,r:10},
+  ];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let v=0;
+    peaks.forEach(p=>{const d=Math.sqrt((x-p.x)**2+(y-p.y)**2);v+=p.elev*Math.max(0,1-d/p.r);});
+    v+=Math.sin(x*.3)*15+Math.cos(y*.25)*12; // gentle undulation
+    h[y*W+x]=Math.max(0,Math.min(900,v));
+  }
+  return {data:h,W,H};
+})();
+
+// Hypsometric tint bands (elevation -> color like a topographic map)
+function hypsoColor(elev){
+  if(elev<5)  return[180,220,180]; // lowland green
+  if(elev<80) return[210,235,190];
+  if(elev<160)return[230,245,200];
+  if(elev<260)return[245,235,170]; // yellow plains
+  if(elev<380)return[235,215,145];
+  if(elev<500)return[220,190,120];
+  if(elev<620)return[200,165,100]; // light brown
+  if(elev<750)return[180,140,85];
+  return[160,115,70];             // high brown
+}
+
+let topoCanvas=null,physicalCanvas=null,satelliteCanvas=null;
+function buildPhysicalBase(){
+  const c=document.createElement('canvas');c.width=TERRAIN.W;c.height=TERRAIN.H;
+  const ctx=c.getContext('2d');
+  const img=ctx.createImageData(TERRAIN.W,TERRAIN.H);
+  for(let i=0;i<TERRAIN.W*TERRAIN.H;i++){
+    const e=TERRAIN.data[i];
+    let r,g,b;
+    if(e<5){r=130;g=175;b=210;}
+    else if(e<50){r=170;g=210;b=145;}
+    else if(e<120){r=145;g=195;b=120;}
+    else if(e<220){r=200;g=210;b=130;}
+    else if(e<340){r=210;g=185;b=110;}
+    else if(e<480){r=195;g=160;b=100;}
+    else if(e<620){r=175;g=135;b=95;}
+    else if(e<750){r=210;g=195;b=170;}
+    else{r=240;g=238;b=235;}
+    img.data[i*4]=r;img.data[i*4+1]=g;img.data[i*4+2]=b;img.data[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  // rivers
+  ctx.strokeStyle='rgba(80,140,220,0.7)';ctx.lineWidth=1.5;
+  [[55,0,52,8,48,15,44,22,40,30],[25,0,24,6,22,14,20,22,18,32]].forEach(pts=>{
+    ctx.beginPath();for(let pi=0;pi<pts.length;pi+=2){pi===0?ctx.moveTo(pts[pi],pts[pi+1]):ctx.lineTo(pts[pi],pts[pi+1]);}ctx.stroke();
+  });
+  physicalCanvas=c;
+}
+function buildSatelliteBase(){
+  const c=document.createElement('canvas');c.width=TERRAIN.W;c.height=TERRAIN.H;
+  const ctx=c.getContext('2d');
+  const img=ctx.createImageData(TERRAIN.W,TERRAIN.H);
+  for(let i=0;i<TERRAIN.W*TERRAIN.H;i++){
+    const e=TERRAIN.data[i];
+    let r,g,b;
+    if(e<5){r=30;g=60;b=90;}
+    else if(e<80){r=35;g=80;b=45;}
+    else if(e<200){r=42;g=95;b=40;}
+    else if(e<350){r=90;g=110;b=55;}
+    else if(e<500){r=110;g=95;b=65;}
+    else if(e<650){r=140;g=120;b=90;}
+    else{r=200;g=195;b=190;}
+    const n=((i%7)*3+(i%11)*2)%15-7;
+    img.data[i*4]=Math.max(0,Math.min(255,r+n));
+    img.data[i*4+1]=Math.max(0,Math.min(255,g+n));
+    img.data[i*4+2]=Math.max(0,Math.min(255,b+n));
+    img.data[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  satelliteCanvas=c;
+}
+function buildTopoBase(){
+  const c=document.createElement('canvas');
+  c.width=TERRAIN.W;c.height=TERRAIN.H;
+  const ctx=c.getContext('2d');
+  const img=ctx.createImageData(TERRAIN.W,TERRAIN.H);
+  for(let i=0;i<TERRAIN.W*TERRAIN.H;i++){
+    const e=TERRAIN.data[i];
+    const[r,g,b]=hypsoColor(e);
+    img.data[i*4]=r;img.data[i*4+1]=g;img.data[i*4+2]=b;img.data[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  // Draw contour lines every 100m
+  const contourLevels=[100,200,300,400,500,600,700,800];
+  contourLevels.forEach(level=>{
+    ctx.strokeStyle=`rgba(120,80,40,${level%500===0?0.7:0.35})`;
+    ctx.lineWidth=level%500===0?1:0.5;
+    // Simple marching — draw edge pixels where elevation crosses level
+    for(let y=0;y<TERRAIN.H-1;y++){
+      for(let x=0;x<TERRAIN.W-1;x++){
+        const tl=TERRAIN.data[y*TERRAIN.W+x];
+        const tr=TERRAIN.data[y*TERRAIN.W+x+1];
+        const bl=TERRAIN.data[(y+1)*TERRAIN.W+x];
+        if((tl<level&&tr>=level)||(tl>=level&&tr<level)||
+           (tl<level&&bl>=level)||(tl>=level&&bl<level)){
+          ctx.beginPath();ctx.arc(x+.5,y+.5,.7,0,Math.PI*2);ctx.fill();
+        }
+      }
+    }
+  });
+  // Rivers (simplified blue lines)
+  ctx.strokeStyle='rgba(80,160,220,0.6)';ctx.lineWidth=1;ctx.setLineDash([]);
+  [[55,0,52,8,48,15,44,22,40,30],[25,0,24,6,22,14,20,22,18,32,16,40]].forEach(pts=>{
+    ctx.beginPath();
+    for(let i=0;i<pts.length;i+=2){i===0?ctx.moveTo(pts[i],pts[i+1]):ctx.lineTo(pts[i],pts[i+1]);}
+    ctx.stroke();
+  });
+  topoCanvas=c;
+}
+
+let mmDrag=false,mmDX=0,mmDY=0,mmWX=0,mmWY=0;
+function drawTopoMinimap(){
+  const mc=document.getElementById('mm-canvas');if(!mc)return;
+  if(!topoCanvas)buildTopoBase();
+  const ctx=mc.getContext('2d');
+  const CW=mc.width,CH=mc.height;
+
+  // Scale: world is 4000m wide, canvas is CW px
+  // With zoom: 1 world meter = (CW/4000)*mmZoom canvas pixels
+  const mPerPx=4000/(CW*mmZoom); // meters per canvas pixel
+  const offsetX=mmOX,offsetY=mmOY; // canvas pixel offset
+
+  // Draw terrain base (stretched) - based on mmType
+  ctx.save();
+  ctx.translate(offsetX,offsetY);
+  ctx.scale(mmZoom,mmZoom);
+  const mmT=window.mmType||'topo';
+  if(mmT==='topo'){
+    if(!topoCanvas)buildTopoBase();
+    ctx.drawImage(topoCanvas,0,0,CW,CH);
+  } else if(mmT==='physical'){
+    if(!physicalCanvas)buildPhysicalBase();
+    ctx.drawImage(physicalCanvas,0,0,CW,CH);
+  } else if(mmT==='satellite'){
+    ctx.drawImage(satelliteCanvas||topoCanvas,0,0,CW,CH);
+  } else if(mmT==='radar'){
+    ctx.restore();
+    ctx.fillStyle='#000a06';ctx.fillRect(0,0,CW,CH);
+    const rrcx=CW/2+offsetX*mmZoom,rrcy=CH/2+offsetY*mmZoom;
+    for(let rr=40;rr<Math.max(CW,CH);rr+=40){ctx.strokeStyle='rgba(0,255,136,.06)';ctx.lineWidth=0.5;ctx.beginPath();ctx.arc(rrcx,rrcy,rr,0,Math.PI*2);ctx.stroke();}
+    ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(mmZoom,mmZoom);
+  }
+  ctx.restore();
+
+  // Vignette edges
+  const vig=ctx.createRadialGradient(CW/2,CH/2,CW*.25,CW/2,CH/2,CW*.6);
+  vig.addColorStop(0,'transparent');
+  vig.addColorStop(1,'rgba(180,150,100,0.25)');
+  ctx.fillStyle=vig;ctx.fillRect(0,0,CW,CH);
+
+  // World-to-canvas converter
+  function w2c(wx,wy){
+    const relX=(wx/WLD.W)*CW,relY=(wy/WLD.H)*CH;
+    return[relX*mmZoom+offsetX, relY*mmZoom+offsetY];
+  }
+
+  // ── GRID (each cell = 500m) ──
+  ctx.strokeStyle='rgba(100,80,50,0.2)';ctx.lineWidth=0.5;ctx.setLineDash([2,3]);
+  for(let gx=0;gx<WLD.W;gx+=500){const[px]=w2c(gx,0);ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,CH);ctx.stroke();}
+  for(let gy=0;gy<WLD.H;gy+=500){const[,py]=w2c(0,gy);ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(CW,py);ctx.stroke();}
+  ctx.setLineDash([]);
+
+  // ── SCALE RULERS ──
+  const rulerH=12,rulerFont='6px Share Tech Mono';
+  // X-axis ruler (bottom)
+  ctx.fillStyle='rgba(240,230,200,0.88)';
+  ctx.fillRect(0,CH-rulerH,CW,rulerH);
+  ctx.strokeStyle='rgba(100,80,50,0.5)';ctx.lineWidth=0.5;
+  ctx.strokeRect(0,CH-rulerH,CW,rulerH);
+  ctx.fillStyle='#5a4030';ctx.font=rulerFont;ctx.textAlign='center';
+  for(let gx=0;gx<=WLD.W;gx+=500){
+    const[px]=w2c(gx,0);
+    if(px>=0&&px<=CW){
+      ctx.beginPath();ctx.moveTo(px,CH-rulerH);ctx.lineTo(px,CH-rulerH+4);ctx.strokeStyle='rgba(100,80,50,0.5)';ctx.lineWidth=0.5;ctx.stroke();
+      const label=gx===WLD.cx?'0':(gx<WLD.cx?'-'+Math.round((WLD.cx-gx)/100)*.1+'km':'+'+Math.round((gx-WLD.cx)/100)*.1+'km');
+      ctx.fillText(label,px,CH-2);
+    }
+  }
+  // Y-axis ruler (left)
+  ctx.fillStyle='rgba(240,230,200,0.88)';
+  ctx.fillRect(0,0,rulerH,CH-rulerH);
+  ctx.strokeStyle='rgba(100,80,50,0.5)';ctx.lineWidth=0.5;
+  ctx.strokeRect(0,0,rulerH,CH-rulerH);
+  ctx.fillStyle='#5a4030';ctx.textAlign='right';
+  for(let gy=0;gy<=WLD.H;gy+=500){
+    const[,py]=w2c(0,gy);
+    if(py>=0&&py<=CH-rulerH){
+      ctx.beginPath();ctx.moveTo(rulerH,py);ctx.lineTo(rulerH-4,py);ctx.strokeStyle='rgba(100,80,50,0.5)';ctx.lineWidth=0.5;ctx.stroke();
+      const label=gy===WLD.cy?'0':(gy<WLD.cy?'-'+Math.round((WLD.cy-gy)/100)*.1+'k':'+'+Math.round((gy-WLD.cy)/100)*.1+'k');
+      ctx.save();ctx.translate(rulerH-1,py);ctx.rotate(-Math.PI/2);ctx.fillText(label,0,0);ctx.restore();
+    }
+  }
+
+  // ── A3 NODES ──
+  A3N.forEach(n=>{
+    const[nx,ny]=w2c(n.px,n.py);if(nx<rulerH||ny>CH-rulerH)return;
+    // link to karakol
+    const[kcx,kcy]=w2c(WLD.cx,WLD.cy);
+    ctx.strokeStyle='rgba(0,100,220,0.2)';ctx.setLineDash([2,3]);ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(kcx,kcy);ctx.lineTo(nx,ny);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=n.alert?'#cc7700':n.mode==='DERİN UYKU'?'#8899aa':'#1166dd';
+    ctx.fillRect(nx-2,ny-2,5,5);
+    ctx.fillStyle='rgba(30,50,100,0.7)';ctx.font='5px Share Tech Mono';ctx.textAlign='left';
+    ctx.fillText(n.id.replace('SN-0','S'),nx+4,ny+2);
+  });
+
+  // ── SOLDIERS ──
+  soldiers.filter(s=>s.deployed).forEach(s=>{
+    const[sx,sy]=w2c(s.posX,s.posY);if(sx<rulerH||sy>CH-rulerH)return;
+    ctx.fillStyle=s.returning?'#cc7700':s.status==='YARALANDI'?'#cc0022':'#00aa55';
+    ctx.beginPath();ctx.arc(sx,sy,4,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.75)';ctx.lineWidth=0.8;ctx.stroke();
+    if(s.returning){
+      const rdx=WLD.cx-s.posX,rdy=WLD.cy-s.posY,rd=Math.sqrt(rdx*rdx+rdy*rdy);
+      if(rd>5){
+        ctx.strokeStyle='rgba(204,119,0,.6)';ctx.lineWidth=0.6;ctx.setLineDash([2,2]);
+        ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+rdx/rd*12,sy+rdy/rd*12);ctx.stroke();ctx.setLineDash([]);
+      }
+    }
+    ctx.fillStyle=s.returning?'rgba(255,170,0,.85)':'rgba(0,80,30,0.85)';
+    ctx.font='6px Share Tech Mono';ctx.textAlign='left';
+    ctx.fillText(s.callsign.replace('KARTAL-','K'),sx+5,sy+2);
+  });
+
+  // ── Y2 KAMIKAZE (if deployed) ──
+  if(WPN.Y2.deployed&&WPN.Y2.target){
+    const[y2x,y2y]=w2c(WPN.Y2.posX,WPN.Y2.posY);
+    ctx.fillStyle='#ff6600';ctx.shadowColor='#ff5500';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.moveTo(y2x,y2y-7);ctx.lineTo(y2x-5,y2y+5);ctx.lineTo(y2x+5,y2y+5);ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,140,0,.8)';ctx.lineWidth=0.8;ctx.stroke();
+    const tgt=entities.find(x=>x.id===WPN.Y2.target);
+    if(tgt){
+      const[tx,ty]=w2c(tgt.x,tgt.y);
+      ctx.strokeStyle='rgba(255,80,0,.5)';ctx.setLineDash([2,3]);ctx.lineWidth=0.7;
+      ctx.beginPath();ctx.moveTo(y2x,y2y);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle='rgba(255,34,68,.7)';ctx.lineWidth=0.7;
+      ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tx-9,ty);ctx.lineTo(tx+9,ty);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tx,ty-9);ctx.lineTo(tx,ty+9);ctx.stroke();
+    }
+    ctx.fillStyle='#ff8800';ctx.font='5px Share Tech Mono';ctx.textAlign='left';
+    ctx.fillText('Y2',y2x+5,y2y);
+  }
+  // ── A4 DRONES (real positions) ──
+  if(SN.A4.deployed){
+    const[a4x,a4y]=w2c(SN.A4.airX,SN.A4.airY);
+    if(a4x>rulerH&&a4y<CH-rulerH){
+      // Diamond shape for air unit
+      ctx.fillStyle='rgba(0,180,255,0.95)';
+      ctx.beginPath();ctx.moveTo(a4x,a4y-6);ctx.lineTo(a4x+5,a4y);ctx.lineTo(a4x,a4y+6);ctx.lineTo(a4x-5,a4y);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=0.6;ctx.stroke();
+      // Range circle
+      ctx.strokeStyle='rgba(0,180,255,0.12)';ctx.lineWidth=0.5;ctx.setLineDash([2,3]);
+      ctx.beginPath();ctx.arc(a4x,a4y,16,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='rgba(0,140,220,0.85)';ctx.font='5px Share Tech Mono';ctx.textAlign='left';
+      ctx.fillText('A4-A',a4x+6,a4y+2);
+    }
+  }
+  if(SN.A4.groundDeployed){
+    const[g4x,g4y]=w2c(SN.A4.gndX,SN.A4.gndY);
+    if(g4x>rulerH&&g4y<CH-rulerH){
+      ctx.fillStyle='rgba(60,200,80,0.95)';
+      ctx.fillRect(g4x-4,g4y-4,9,9);
+      ctx.strokeStyle='rgba(255,255,255,0.7)';ctx.lineWidth=0.6;ctx.strokeRect(g4x-4,g4y-4,9,9);
+      ctx.fillStyle='rgba(40,160,60,0.85)';ctx.font='5px Share Tech Mono';ctx.textAlign='left';
+      ctx.fillText('A4-G',g4x+6,g4y+2);
+    }
+  }
+
+  // ── THREATS ──
+  entities.filter(e=>e.state!=='killed').forEach(e=>{
+    const[ex,ey]=w2c(e.x,e.y);if(ex<rulerH||ey>CH-rulerH)return;
+    const col=e.conf?'#cc0022':e.fs>50?'#cc7700':'#aa6600';
+    ctx.fillStyle=col;
+    ctx.beginPath();ctx.arc(ex,ey,e.conf?5:4,0,Math.PI*2);ctx.fill();
+    if(e.conf){ctx.strokeStyle='rgba(200,0,30,0.35)';ctx.lineWidth=0.5;ctx.beginPath();ctx.arc(ex,ey,8,0,Math.PI*2);ctx.stroke();}
+    // approach line
+    const[kcx,kcy]=w2c(WLD.cx,WLD.cy);
+    ctx.strokeStyle='rgba(180,30,30,0.12)';ctx.setLineDash([2,4]);ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(kcx,kcy);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(100,30,20,0.75)';ctx.font='5px Share Tech Mono';ctx.textAlign='left';
+    ctx.fillText(e.id.replace('TGT-','T'),ex+4,ey+2);
+  });
+
+  // ── KILL EFFECTS ──
+  killEffects.forEach(ke=>{
+    const[kex,key]=w2c(ke.x,ke.y);
+    const alpha=ke.alpha||0;if(alpha<=0)return;
+    // Expanding ring
+    ctx.strokeStyle=ke.color.replace(')',`,${alpha*0.8})`).replace('rgb','rgba').replace('#','rgba(').replace('rgba(ff','rgba(255,');
+    // Simple approach: just use globalAlpha
+    ctx.save();
+    ctx.globalAlpha=alpha;
+    ctx.strokeStyle=ke.color;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(kex,key,ke.radius*CW/WLD.W*2,0,Math.PI*2);ctx.stroke();
+    // Second inner ring
+    ctx.lineWidth=0.7;ctx.strokeStyle='#ffff00';
+    ctx.beginPath();ctx.arc(kex,key,ke.radius*CW/WLD.W*0.8,0,Math.PI*2);ctx.stroke();
+    // Kill label
+    ctx.fillStyle=ke.color;ctx.font='5px Share Tech Mono';ctx.textAlign='center';
+    ctx.fillText('✕'+ke.label.replace('TGT-','T'),kex,key-ke.radius*CW/WLD.W*2-3);
+    ctx.restore();
+  });
+
+  // ── Y3 ROE RANGE RING ──
+  const[kcx,kcy]=w2c(WLD.cx,WLD.cy);
+  const roeR=WPN.Y3.roeRange*(CW*mmZoom/WLD.W);
+  ctx.strokeStyle='rgba(180,30,30,0.25)';ctx.setLineDash([4,4]);ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.arc(kcx,kcy,roeR,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+
+  // ── KARAKOL ──
+  const ksz=9;
+  ctx.fillStyle='rgba(255,240,200,0.95)';
+  ctx.fillRect(kcx-ksz/2,kcy-ksz/2,ksz,ksz);
+  ctx.strokeStyle='#8b2200';ctx.lineWidth=1.5;
+  ctx.strokeRect(kcx-ksz/2,kcy-ksz/2,ksz,ksz);
+  // cross inside
+  ctx.strokeStyle='#8b2200';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(kcx-ksz/2+2,kcy);ctx.lineTo(kcx+ksz/2-2,kcy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(kcx,kcy-ksz/2+2);ctx.lineTo(kcx,kcy+ksz/2-2);ctx.stroke();
+  ctx.fillStyle='rgba(120,40,10,0.7)';ctx.font='5px Share Tech Mono';ctx.textAlign='center';
+  ctx.fillText('KRK',kcx,kcy+ksz/2+6);
+
+  // ── NORTH ARROW ──
+  ctx.fillStyle='#5a4030';ctx.font='7px Share Tech Mono';ctx.textAlign='center';
+  ctx.fillText('N',CW-10,CH-rulerH-14);
+  ctx.strokeStyle='#5a4030';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(CW-10,CH-rulerH-12);ctx.lineTo(CW-10,CH-rulerH-5);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(CW-10,CH-rulerH-12);ctx.lineTo(CW-13,CH-rulerH-7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(CW-10,CH-rulerH-12);ctx.lineTo(CW-7,CH-rulerH-7);ctx.stroke();
+  // ── THREAT TERRAIN INDICATOR ──
+  // Show elevation marker above each ground threat
+  entities.filter(e=>e.state!=='killed').forEach(e=>{
+    const tt_type=TT[e.ti].type;
+    const isDrone=tt_type==='DRONE_SURU'||tt_type==='KAMİKAZE';
+    if(!isDrone){
+      const[ex,ey]=w2c(e.x,e.y);
+      const tx2=Math.floor((e.x/WLD.W)*TERRAIN.W),ty2=Math.floor((e.y/WLD.H)*TERRAIN.H);
+      const elev=TERRAIN.data[Math.max(0,Math.min(TERRAIN.H-1,ty2))*TERRAIN.W+Math.max(0,Math.min(TERRAIN.W-1,tx2))];
+      // draw elevation text above marker
+      const elevColor=elev>450?'rgba(255,100,0,.9)':elev>300?'rgba(255,180,0,.8)':'rgba(180,100,50,.7)';
+      ctx.fillStyle=elevColor;ctx.font='5px Share Tech Mono';ctx.textAlign='center';
+      ctx.fillText(Math.round(elev)+'m',ex,ey-7);
+    }
+  });
+}
+
+// ─── A4 TOGGLE FUNCTIONS ───
+function toggleA4Ground(){
+  SN.A4.groundDeployed=!SN.A4.groundDeployed;
+  if(SN.A4.groundDeployed){
+    SN.A4.lastGroundRotation=Date.now();
+    SN.A4.gndX=WLD.cx+(Math.random()-.5)*60;
+    SN.A4.gndY=WLD.cy+(Math.random()-.5)*60;
+    sysLog('[ A4-G ] Kara birimi sahaya cikti -- Devriye basladi.','g');
+  } else {
+    SN.A4.gndX=WLD.cx;SN.A4.gndY=WLD.cy;
+    sysLog('[ A4-G ] Kara birimi geri cagirildi -- Hangara donuyor.','a');
+  }
+  panelA4(document.getElementById('content-area'));
+}
+function acilA4G(){
+  SN.A4.groundDeployed=false;SN.A4.groundBattery=100;
+  SN.A4.gndX=WLD.cx;SN.A4.gndY=WLD.cy;
+  sysLog('[ A4-G ] ACIL geri donus -- Hangar.','r');
+  panelA4(document.getElementById('content-area'));
+}
+
+// mmZ overridden below
+function setMiniMapType(type,btn){
+  window.mmType=type;
+  mvType=type;
+  document.querySelectorAll('.mm-type-btn').forEach(b=>{b.style.background='#d4c89a';b.style.color='#5a4030';b.style.fontWeight='normal';});
+  if(btn){btn.style.background='#7a5020';btn.style.color='#fff8e0';btn.style.fontWeight='bold';}
+  // also sync fullscreen type bar
+  document.querySelectorAll('.mvt-btn').forEach(b=>b.classList.remove('active'));
+  const mb=document.querySelector(`.mvt-btn[data-mt="${type}"]`);
+  if(mb)mb.classList.add('active');
+}
+function mmR(){mmZoom=1;mmOX=0;mmOY=0;}
+
+// Minimap drag
+(function(){
+  const hdr=document.getElementById('mm-hdr'),wrap=document.getElementById('mm-wrap');
+  if(!hdr||!wrap)return;
+  hdr.addEventListener('mousedown',ev=>{
+    mmDrag=true;mmDX=ev.clientX;mmDY=ev.clientY;
+    const r=wrap.getBoundingClientRect();mmWX=r.left;mmWY=r.top;
+  });
+  document.addEventListener('mousemove',ev=>{
+    if(!mmDrag)return;
+    wrap.style.left=(mmWX+ev.clientX-mmDX)+'px';
+    wrap.style.top=(mmWY+ev.clientY-mmDY)+'px';
+    wrap.style.right='auto';
+  });
+  document.addEventListener('mouseup',()=>mmDrag=false);
+})();
+
+// Canvas pan on map canvas mouse drag
+(function(){
+  let panning=false,panSX=0,panSY=0,panOX=0,panOY=0;
+  const setupPan=()=>{
+    const mc=document.getElementById('mm-canvas');if(!mc)return;
+    mc.addEventListener('mousedown',ev=>{panning=true;panSX=ev.clientX;panSY=ev.clientY;panOX=mmOX;panOY=mmOY;});
+    mc.addEventListener('mousemove',ev=>{if(!panning)return;mmOX=panOX+(ev.clientX-panSX);mmOY=panOY+(ev.clientY-panSY);});
+    mc.addEventListener('mouseup',()=>panning=false);
+  };
+  setTimeout(setupPan,500);
+})();
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+const SYSGRP=[
+  {cat:'★ OPERASYON',items:[{id:'FUSION',name:'FÜZYON MERKEZİ',led:'g'}]},
+  {cat:'ALGI',items:[{id:'A1',name:'AESA RADAR',led:'g'},{id:'A2',name:'SIGINT',led:'b'},{id:'A3',name:'SENTINEL',led:'g'},{id:'A4',name:'KEŞİF',led:'a'},{id:'A5',name:'SİSMİK',led:'g'}]},
+  {cat:'ELEKTRONİK',items:[{id:'E1',name:'DAZZLER',led:'x'},{id:'E2',name:'LRAD',led:'g'},{id:'E3',name:'EW JAMMER',led:'u'}]},
+  {cat:'SİLAH',items:[{id:'Y1',name:'TARET',led:'g'},{id:'Y2',name:'KAMİKAZE',led:'x'},{id:'Y3',name:'CIWS',led:'g'},{id:'Y4',name:'LOJİSTİK',led:'g'}]},
+  {cat:'İNSAN',items:[{id:'I',name:'PERSONEL',led:'b'}]},
+];
+const ST={sys:'FUSION'};
+
+function buildNav(){
+  const nav=document.getElementById('tb-nav');
+  SYSGRP.forEach(g=>{
+    g.items.forEach(item=>{
+      const el=document.createElement('div');
+      el.className='tbn'+(item.id===ST.sys?' active':'');el.id='nav-'+item.id;
+      el.innerHTML=`<div class="dot ${item.led}"></div><span>${item.id}</span>`;
+      el.onclick=()=>switchSys(item.id);
+      nav.appendChild(el);
+    });
+    const s=document.createElement('div');s.style.cssText='width:1px;background:var(--b2);margin:6px 0;flex-shrink:0;';nav.appendChild(s);
+  });
+}
+
+function buildSidebar(){
+  const sb=document.getElementById('sidebar');sb.innerHTML='';
+  SYSGRP.forEach(g=>{
+    const cat=document.createElement('div');cat.className='sb-cat';cat.textContent=g.cat;sb.appendChild(cat);
+    g.items.forEach(item=>{
+      const{t,c}=sbSt(item.id);
+      const el=document.createElement('div');
+      el.className='sb-item'+(item.id===ST.sys?' active':'');el.id='sb-'+item.id;
+      el.innerHTML=`<div class="sb-id">${item.id}</div><div class="sb-info"><div class="sb-name">${item.name}</div><div class="sb-st ${c}" id="sbst-${item.id}">${t}</div></div><div class="sb-led led-${item.led}" id="sbled-${item.id}"></div>`;
+      el.onclick=()=>switchSys(item.id);
+      sb.appendChild(el);
+    });
+  });
+}
+
+function sbSt(id){
+  if(id==='A1')return{t:'3 PANEL NOMİNAL',c:'g'};
+  if(id==='A2')return{t:'PASİF DİNLEME',c:'g'};
+  if(id==='A3'){const a=A3N.filter(n=>n.alert).length;return{t:a+' UYARI',c:a>0?'a':'g'};}
+  if(id==='A4')return{t:SN.A4.deployed?'SAHADA':'HANGARDA',c:SN.A4.deployed?'g':'a'};
+  if(id==='A5')return{t:'PASİF İZLEME',c:'g'};
+  if(id==='FUSION'){const a=entities.filter(e=>e.state==='approaching'&&e.conf).length;return{t:a+' AKTİF TEHDİT',c:a>0?'r':'g'};}
+  if(id==='E1')return{t:EW.E1.active?'EMİSYON':'STANDBY',c:EW.E1.active?'a':'x'};
+  if(id==='E2')return{t:EW.E2.active?'AKTİF':'HİZALANDI',c:EW.E2.active?'a':'g'};
+  if(id==='E3')return{t:EW.E3.active?EW.E3.mode:'TARAMA',c:EW.E3.active?'u':'x'};
+  if(id==='Y1')return{t:WPN.Y1.locked?'KİLİT: '+WPN.Y1.locked:'STANDBY',c:WPN.Y1.locked?'r':'g'};
+  if(id==='Y2')return{t:WPN.Y2.deployed?'UÇUŞTA':WPN.Y2.armed?'ARMED':'HAZIR',c:WPN.Y2.deployed?'r':'x'};
+  if(id==='Y3')return{t:'ROE: '+WPN.Y3.roeRange+'m',c:'g'};
+  if(id==='Y4')return{t:WPN.Y4.docking?'KENETLEME':'ROTADA',c:'g'};
+  if(id==='I'){const d=soldiers.filter(s=>s.status==='YARALANDI').length;return{t:d>0?d+' YARALANDI':'6/6 AKTİF',c:d>0?'r':'g'};}
+  return{t:'---',c:'x'};
+}
+
+function switchSys(id){
+  ST.sys=id;
+  document.querySelectorAll('.tbn').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('active'));
+  const n=document.getElementById('nav-'+id);if(n)n.classList.add('active');
+  const s=document.getElementById('sb-'+id);if(s)s.classList.add('active');
+  renderPanel(id);
+}
+
+function renderPanel(id){
+  const ca=document.getElementById('content-area');
+  const fn=PANELS[id];if(!fn){ca.innerHTML=`<div class="pad muted">${id}...</div>`;return;}fn(ca);
+}
+function swTab(tab,cid){
+  const bar=tab.closest('.tab-bar');
+  bar.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+  const body=bar.nextElementSibling;
+  body.querySelectorAll('.tc').forEach(t=>t.classList.remove('active'));
+  const ct=document.getElementById(cid);if(ct)ct.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+//  FUSION PANEL
+// ═══════════════════════════════════════════
+function panelFUSION(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--green)">FÜZYON</div>
+    <div><div class="ph-name">SENSÖR FÜZYON MERKEZİ</div><div class="ph-cat">A1·A2·A3·A4·A5 — GERÇEK ZAMANLI ANALİZ</div></div>
+    <div class="ph-right">
+      <button class="btn a sm" onclick="spawnThreat()">+ TEHDİT ÜRET</button>
+      <button class="btn x sm" onclick="entities=entities.filter(e=>e.state!=='killed');sysLog('[ A6 ] Arşiv temizlendi.','g')">ARŞİV TEMİZLE</button>
+    </div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'fus-live')">CANLI_TEHDİTLER</div>
+    <div class="tab" onclick="swTab(this,'fus-wt')">SENSÖR_AĞIRLIKLARI</div>
+    <div class="tab" onclick="swTab(this,'fus-log');buildCombatLog()">ANGAJMAN_KAYDI</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="fus-live"><div id="fus-inner" style="padding:6px 10px;"></div></div>
+    <div class="tc" id="fus-wt"><div class="pad" id="fus-wt-inner"></div></div>
+    <div class="tc" id="fus-log"><div class="pad" id="fus-log-inner"><div class="muted">Angajman kaydı yükleniyor...</div></div></div>
+  </div>`;
+  buildFusWt();updateFusLive();
+}
+
+function updateFusLive(){
+  const wrap=document.getElementById('fus-inner');if(!wrap)return;
+  const active=entities.filter(e=>e.state!=='killed').sort((a,b)=>a.dist-b.dist);
+  const killed=entities.filter(e=>e.state==='killed').slice(-3);
+  wrap.innerHTML='';
+  // Show last 3 combatLog entries as header
+  const lastKills=combatLog.slice(0,3);
+  const killHeader=lastKills.length?`
+    <div style="margin-bottom:6px;padding:6px 8px;background:var(--panel);border-left:2px solid var(--green);">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--textd);margin-bottom:4px;">SON ANGAJMANLAR</div>
+      ${lastKills.map(k=>`<div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:${k.result==='İMHA'||k.result==='KAMİKAZE İSABET'?'var(--green)':k.result==='ISKALANDI'?'var(--amber)':'var(--red)'};">
+        [${k.time}] ${k.wpn} → ${k.id} (${k.type}) — ${k.result}
+      </div>`).join('')}
+    </div>`:'';  if(!active.length){wrap.innerHTML=killHeader+'<div class="ab x">Aktif tehdit yok — Sensörler taranıyor.</div>';return;}
+  wrap.innerHTML=killHeader;
+  active.forEach(e=>{
+    const tt=TT[e.ti];
+    const sc=e.fs>=75?'r':e.fs>=50?'a':'g';
+    const isSafe=tt.type==='SİVİL'||tt.type==='DECOY';
+    const etaCls=e.eta<30?'r':e.eta<90?'a':'g';
+    const stLbl=e.state==='engaged'?'ANGAJMANDA':e.state==='missed'?'ULAŞTI':'YAKLAŞIYOR';
+    const d=document.createElement('div');
+    d.className=`fc ${e.conf?'crit':e.fs>50?'high':'ok'}`;
+    d.innerHTML=`
+    <div class="fc-head">
+      <div>
+        <div class="fc-id-row">${e.id} · ${tt.icon} <span class="fc-lvl ${tt.lvl==='KRİTİK'?'r':'a'}">${tt.lvl}</span> · <span style="color:var(--${e.state==='approaching'?'amber':e.state==='engaged'?'red':'textd'})">${stLbl}</span> · ${Math.round(e.dist/100)*.1}km</div>
+        <div class="fc-desc">${tt.label.toUpperCase()}</div>
+      </div>
+      <div class="fc-eta">
+        <div class="fc-eta-v ${etaCls}">${tt.spd>0?e.eta+'s':'—'}</div>
+        <div class="fc-eta-l">ETA</div>
+      </div>
+    </div>
+    <div class="fc-body">
+      ${['A1','A2','A3','A4','A5'].map(sid=>{const v=e.sr[sid]||0;const p=Math.round(v*100);const cl=p>=70?'on':p>=35?'mid':'off';return`<div class="fs-dot ${cl}">${sid}<div class="fs-pct">${p}%</div></div>`;}).join('')}
+      <div class="fc-fus">
+        <div class="fc-fus-bar"><div class="fc-fus-fill" style="width:${e.fs}%;background:var(--${sc==='r'?'red':sc==='a'?'amber':'green'})"></div></div>
+        <div class="fc-fus-val" style="color:var(--${sc==='r'?'red':sc==='a'?'amber':'green'})">${e.fs}%</div>
+        <div class="fc-fus-lbl">FÜZYON ${e.conf?'✓ ONAYLI':''}</div>
+      </div>
+    </div>
+    ${!isSafe?`<div class="fc-acts">
+      <button class="btn r sm" onclick="doEngage('${e.id}','Y1');switchSys('Y1')" ${e.state!=='approaching'?'disabled':''}>Y1 TARET →</button>
+      <button class="btn a sm" onclick="fusLaunchY2('${e.id}')" ${WPN.Y2.deployed?'disabled':''}>Y2 KAMİKAZE →</button>
+      <button class="btn u sm" onclick="ewSoft('${e.id}');switchSys('E3')">E3 EW →</button>
+      <button class="btn b sm" onclick="doEngage('${e.id}','E1');EW.E1.active=true;setTimeout(()=>{EW.E1.active=false;},2500);switchSys('E1')">E1 DAZZLE →</button>
+      <button class="btn g sm" onclick="SN.A4.deployed=true;SN.A4.weight=1.0;sysLog('[ A4 ] Kesif drone sahnede.','b');switchSys('A4')">A4 KEŞİF →</button>
+      <button class="btn x sm" onclick="switchSys('Y3')" style="border-color:rgba(255,34,68,.3);color:var(--red);">Y3 CIWS →</button>
+    </div>`:`<div class="ab g" style="margin-top:4px;">SİVİL/SAHTEKAR — Angajman kilitli.</div>`}`;
+    wrap.appendChild(d);
+  });
+  if(killed.length){
+    const h=document.createElement('div');h.innerHTML='<div style="font-family:\'Share Tech Mono\',monospace;font-size:7px;letter-spacing:2px;color:var(--textd);padding:4px 0;border-top:1px solid var(--b1);margin-top:6px;">SON İMHALAR</div>';wrap.appendChild(h);
+    killed.forEach(e=>{const d=document.createElement('div');d.className='ab g';d.style.opacity='.6';d.textContent=`✓ ${e.id} — ${TT[e.ti].label} (${e.engBy.join(',')})`;wrap.appendChild(d);});
+  }
+}
+
+function buildCombatLog(){
+  const el=document.getElementById('fus-log-inner');if(!el)return;
+  if(!combatLog.length){
+    el.innerHTML='<div class="ab x">Henüz angajman kaydı yok.</div>';return;
+  }
+  const resultColor={
+    'İMHA':'g','KAMİKAZE İSABET':'g','ISKALANDI':'a','KARAKOLA ULASTI':'r'
+  };
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="ct" style="margin:0;">ANGAJMAN KAYDI — Son ${combatLog.length} Olay</div>
+      <button class="btn x sm" onclick="combatLog.length=0;buildCombatLog()">TEMİZLE</button>
+    </div>
+    <table class="dt"><thead>
+      <tr><th>SAAT</th><th>HEDEF</th><th>TİP</th><th>SİSTEM</th><th>SONUÇ</th><th>KONUM</th><th>FÜZYON</th></tr>
+    </thead><tbody>
+    ${combatLog.map(e=>{
+      const rc=resultColor[e.result]||'x';
+      return`<tr>
+        <td>${e.time}</td>
+        <td class="g">${e.id}</td>
+        <td>${e.type}</td>
+        <td class="a">${e.wpn}</td>
+        <td class="${rc}">${e.result}</td>
+        <td style="font-size:11px;color:var(--textd)">(${e.x}m,${e.y}m)</td>
+        <td class="${e.fs>75?'r':e.fs>50?'a':'g'}">${e.fs}%</td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`;
+}
+function buildFusWt(){
+  const d=document.getElementById('fus-wt-inner');if(!d)return;
+  d.innerHTML=`<div class="ct">SENSÖR AĞIRLIKLARI — Düşük ağırlık = Füzyon skoru etkilenmez</div>
+    <div class="muted" style="margin-bottom:10px;">Hava koşulları/sensör hasarında ayarlayın. Skor anında güncellenir.</div>
+    ${Object.entries(SN).map(([sid,s])=>`
+    <div class="sl-row"><div class="sl-lbl"><span>${sid}</span><span id="sw-${sid}">${Math.round(s.weight*100)}%</span></div>
+    <input type="range" min="0" max="100" value="${s.weight*100}" oninput="SN['${sid}'].weight=parseInt(this.value)/100;document.getElementById('sw-${sid}').textContent=this.value+'%'"></div>`).join('')}
+    <div class="sep"></div>
+    <div class="ct">SENSÖR ÇEVRIMIÇI DURUMU</div>
+    ${Object.entries(SN).map(([sid,s])=>`
+    <div class="tog-row"><div class="tog-lbl">${sid} — ${sid==='A4'?'KEŞİF (Konuşlandırma gerekli)':sid} çevrimiçi</div>
+    <label class="tog"><input type="checkbox" ${s.online?'checked':''} onchange="SN['${sid}'].online=this.checked;sysLog('[ A6 ] ${sid}: '+(this.checked?'çevrimiçi':'çevrimdışı'),this.checked?'g':'a')"><div class="tog-tr"></div><div class="tog-th"></div></label></div>`).join('')}`;
+}
+
+function ewSoft(id){EW.E3.active=true;const e=entities.find(x=>x.id===id);if(e)e.engBy.push('E3');sysLog(`[ E3 ] ${id} — RF baskısı başlatıldı.`,'u');setTimeout(()=>EW.E3.active=false,3000);}
+
+// ═══════════════════════════════════════════
+//  A1 PANEL
+// ═══════════════════════════════════════════
+function panelA1(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--green)">A1</div>
+    <div><div class="ph-name">AESA RADAR</div><div class="ph-cat">3 SABIT PANEL · 120°×3=360° · S+X-BAND · DÖNEN MEKANİZMA YOK</div></div>
+    <div class="ph-right"><div class="pill g">3/3 NOMİNAL</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'a1-pan')">PANEL_DURUMU</div>
+    <div class="tab" onclick="swTab(this,'a1-izler')">RADAR_İZLERİ</div>
+    <div class="tab" onclick="swTab(this,'a1-ctrl')">SEKTÖR_KONTROL</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="a1-pan"><div class="pad">
+      <div class="ct">3 AESA PANEL — SABIT KONUŞLANDIRMA</div>
+      <div class="aesa-g">
+        ${[['KUZEY','0°–120°'],['DOĞU','120°–240°'],['BATI','240°–360°']].map(([n,a])=>`
+        <div class="aesa-p"><div class="ct">${n} PANELİ</div><div class="aesa-ang">${a}</div><div class="aesa-lbl">KAPSAMA</div>
+          <div class="sep"></div><div style="display:flex;align-items:center;gap:5px;justify-content:center;margin-top:4px;"><div class="led-g" style="width:6px;height:6px;border-radius:50%;"></div><div class="muted">NOMİNAL</div></div></div>`).join('')}
+      </div>
+      <div class="ab g" style="margin-top:8px;">ÇALIŞMA MODU: YÜZEY+HAVA HİBRİT · S+X-Band · Dönen mekanizma: YOK (AESA)</div>
+      <div class="ab b" style="margin-top:4px;">Sabit fiziksel panel — AESA dizisi elektronik hüzme yönlendirme yapar. Hasar sadece o sektörü etkiler.</div>
+      <div class="sep"></div>
+      <div class="row">
+        <button class="btn a" onclick="sysLog('[ A1 ] ODAK MODU — Yüksek enerji tarama aktif.','g');document.getElementById('a1-log').innerHTML=\'<div class=&quot;ab g&quot;>Odak modu aktif.</div>\'">ODAK MODU</button>
+        <button class="btn g" onclick="sysLog('[ A1 ] Frekans atlandı — Temiz kanal. Parazit nötralize.','g');document.getElementById('a1-log').innerHTML=\'<div class=&quot;ab g&quot;>Frekans atlama başarılı.</div>\'">FREKANS ATLA</button>
+        <button class="btn r" onclick="sysLog('[ A1 ] Açı genişletme — Komşu paneller %20 esnedi.','a');document.getElementById('a1-log').innerHTML=\'<div class=&quot;ab a&quot;>Körlük telafi ediliyor.</div>\'">AÇI GENİŞLET</button>
+      </div>
+      <div id="a1-log"></div>
+    </div></div>
+    <div class="tc" id="a1-izler"><div class="pad">
+      <div class="ct">RADAR İZLERİ — CANLI</div>
+      <table class="dt"><thead><tr><th>KİMLİK</th><th>TİP</th><th>MES.</th><th>HIZ</th><th>A1%</th><th>ETA</th><th>DURUM</th></tr></thead>
+      <tbody>${entities.filter(e=>e.state!=='killed').map(e=>{const tt=TT[e.ti];const v=Math.round((e.sr.A1||0)*100);return`<tr><td class="g">${e.id}</td><td>${tt.label}</td><td class="${e.dist<400?'r':e.dist<800?'a':''}">${Math.round(e.dist)}m</td><td>${tt.spd}km/h</td><td class="${v>70?'g':v>40?'a':'r'}">${v}%</td><td class="${e.eta<30?'r':e.eta<90?'a':''}">${tt.spd>0?e.eta+'s':'—'}</td><td class="${e.state==='approaching'?'a':e.state==='engaged'?'r':'g'}">${e.state==='approaching'?'YAKLAŞIYOR':e.state==='engaged'?'ANGAJMANDA':'KAÇIRILDI'}</td></tr>`;}).join('')||'<tr><td colspan="7" class="muted" style="text-align:center;padding:12px;">Radar izi yok</td></tr>'}
+      </tbody></table>
+    </div></div>
+    <div class="tc" id="a1-ctrl"><div class="pad">
+      <div class="tog-row"><div class="tog-lbl">Odak Modu</div><label class="tog"><input type="checkbox" onchange="sysLog('[ A1 ] Odak: '+(this.checked?'AKTİF':'KAPALI'))"><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Yüzey Öncelik</div><label class="tog"><input type="checkbox"><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Hava Öncelik</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="ab a" style="margin-top:8px;"><strong>PARAZİT:</strong> FREKANS ATLA ile temiz kanala geç.</div>
+      <div class="ab r"><strong>SEKTÖREL KÖRLÜK:</strong> AÇI GENİŞLET — Komşu paneller boşluğu kapatır.</div>
+    </div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  A2 PANEL
+// ═══════════════════════════════════════════
+function panelA2(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--blue)">A2</div>
+    <div><div class="ph-name">SIGINT</div><div class="ph-cat">GENİŞ BANT PASİF · ANTEN SADECE ALIR</div></div>
+    <div class="ph-right"><div class="pill b">PASİF DİNLEME</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'a2-wf')">WATERFALL</div>
+    <div class="tab" onclick="swTab(this,'a2-sig')">SİNYALLER</div>
+    <div class="tab" onclick="swTab(this,'a2-yon')">YÖN</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="a2-wf"><div class="pad">
+      <div class="ct">FREKANS WATERFALL — CANLI</div>
+      <canvas id="a2-c" width="500" height="110" style="display:block;width:100%;height:110px;border:1px solid var(--b1);"></canvas>
+      <div class="muted" style="margin-top:4px;">Parlak çizgiler = Aktif yayın. ${entities.filter(e=>e.state!=='killed').length} tehdit kaynağı izleniyor.</div>
+    </div></div>
+    <div class="tc" id="a2-sig"><div class="pad">
+      <div class="ct">YAKALANAN SİNYALLER</div>
+      <table class="dt"><thead><tr><th>KAYNAK</th><th>TİP</th><th>YÖN</th><th>A2%</th><th>İŞLEM</th></tr></thead>
+      <tbody>${entities.filter(e=>e.state!=='killed').map(e=>{const tt=TT[e.ti];const v=Math.round((e.sr.A2||0)*100);const ang=Math.round(Math.atan2(e.y-WLD.cy,e.x-WLD.cx)*180/Math.PI);return`<tr><td class="g">${e.id}</td><td class="${v>70?'r':v>40?'a':'g'}">${tt.label}</td><td>${ang}°</td><td class="${v>70?'r':v>40?'a':'g'}">${v}%</td><td><button class="btn b sm" onclick="sysLog('[ A2 ] ${e.id} takibi — Üçgenleme başlatıldı.','b')">TAKİP+ÜÇGENLE</button></td></tr>`;}).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:10px;">Sinyal yok</td></tr>'}
+      </tbody></table>
+      <div class="sep"></div>
+      <button class="btn r sm" onclick="sysLog('[ A2 ] YANILTICI KAYNAK — Angajman kilidi. A6 doğrulaması.','r')">YANILTICI ALARM</button>
+    </div></div>
+    <div class="tc" id="a2-yon"><div class="pad">
+      <div class="ct">YÖN KESTİRİM</div>
+      <canvas id="a2-yon-c" width="300" height="200" style="display:block;border:1px solid var(--b1);"></canvas>
+    </div></div>
+  </div>`;
+  drawA2Wf();drawA2Yon();
+}
+function drawA2Wf(){const c=document.getElementById('a2-c');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.drawImage(c,0,1,W,H-1);for(let x=0;x<W;x++){let v=Math.random()*.07;entities.filter(e=>e.state!=='killed').forEach((e,i)=>{const p=(e.sr.A2||0)*W;const d=Math.abs(x-p-i*60);if(d<15)v+=Math.abs(Math.sin(Date.now()/250+x*.15))*(e.sr.A2||0)*.75;});ctx.fillStyle=`rgb(${Math.floor(v*50)},${Math.floor(v*190)},${Math.floor(v*255)})`;ctx.fillRect(x,0,1,1);}if(ST.sys==='A2')requestAnimationFrame(drawA2Wf);}
+function drawA2Yon(){const c=document.getElementById('a2-yon-c');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,cx=W/2,cy=H/2;ctx.fillStyle='#030608';ctx.fillRect(0,0,W,H);[60,100,140].forEach(r=>{ctx.strokeStyle='rgba(0,150,255,.1)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();});entities.filter(e=>e.state!=='killed').forEach(e=>{const a=Math.atan2(e.y-WLD.cy,e.x-WLD.cx);const s=(e.sr.A2||.1);ctx.strokeStyle=`rgba(0,150,255,${s*.6})`;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*130,cy+Math.sin(a)*130);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='var(--blue)';ctx.font='6px Share Tech Mono';ctx.fillText(e.id,cx+Math.cos(a)*95,cy+Math.sin(a)*95);});ctx.fillStyle='var(--green)';ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fill();}
+
+// ═══════════════════════════════════════════
+//  A3 PANEL
+// ═══════════════════════════════════════════
+function panelA3(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--green)">A3</div>
+    <div><div class="ph-name">SENTINEL AĞI</div><div class="ph-cat">${A3N.length} DÜĞÜM · LAZER MESH + RF YEDEK</div></div>
+    <div class="ph-right"><div class="pill g">${A3N.filter(n=>n.mode==='AKTİF GÖZLEM').length} AKTİF</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'a3-list')">DÜĞÜM LİSTESİ</div>
+    <div class="tab" onclick="swTab(this,'a3-ctrl')">KONTROL</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="a3-list"><div class="pad">
+      <table class="dt"><thead><tr><th>DÜĞÜM</th><th>BAT%</th><th>LINK%</th><th>MOD</th><th>TESPİT</th><th>UYARI</th><th>İŞLEM</th></tr></thead>
+      <tbody>${A3N.map(n=>{const nearby=entities.filter(e=>e.state!=='killed'&&Math.sqrt((n.px-e.x)**2+(n.py-e.y)**2)<250).length;return`<tr>
+        <td class="g">${n.id}</td>
+        <td class="${n.bat<40?'r':n.bat<65?'a':'g'}">${n.bat}%</td>
+        <td class="${n.link<50?'r':n.link<75?'a':'g'}">${n.link}%</td>
+        <td class="${n.mode==='DERİN UYKU'?'x':'g'}">${n.mode}</td>
+        <td class="${nearby?'r':'g'}">${nearby?nearby+' ALGILANDI':'—'}</td>
+        <td class="${n.alert?'r':'g'}">${n.alert?'⚠ ALARM':'TEMİZ'}</td>
+        <td style="display:flex;gap:3px;">
+          <button class="btn g sm" onclick="A3N.find(x=>x.id==='${n.id}').mode='AKTİF GÖZLEM';sysLog('[ A3 ] ${n.id} aktif.','g');panelA3(document.getElementById('content-area'))">UYANDUR</button>
+          <button class="btn x sm" onclick="A3N.find(x=>x.id==='${n.id}').mode='DERİN UYKU';sysLog('[ A3 ] ${n.id} uyku.')">UYKU</button>
+          <button class="btn b sm" onclick="sysLog('[ A3 ] ${n.id} snap alındı.','g')">SNAP</button>
+        </td>
+      </tr>`}).join('')}
+      </tbody></table>
+    </div></div>
+    <div class="tc" id="a3-ctrl"><div class="pad">
+      <div class="row">
+        <button class="btn g" onclick="A3N.forEach(n=>n.mode='AKTİF GÖZLEM');sysLog('[ A3 ] Tüm düğümler aktif.','g');panelA3(document.getElementById('content-area'))">TÜM DÜĞÜMLERI UYANDUR</button>
+        <button class="btn x" onclick="A3N.forEach(n=>n.mode='DERİN UYKU');sysLog('[ A3 ] Tüm düğümler uyutuldu.')">TÜMÜNÜ UYUT</button>
+      </div>
+      <div class="sep"></div>
+      <div class="tog-row"><div class="tog-lbl">Akıllı Eleme (Hayvan/Rüzgar Filtresi)</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="ab r" style="margin-top:8px;"><strong>TAMPER:</strong> Yerinden oynatılan düğüm kırmızı yanar, verileri otonom siler.</div>
+      <div class="ab a"><strong>GÖRÜŞ KAYBINDA:</strong> Lazer bağı koparsa RF yedek modu devreye girer.</div>
+    </div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  A4 PANEL
+// ═══════════════════════════════════════════
+function panelA4(ca){
+  const airMinsLeft=Math.max(0,60-Math.round((Date.now()-SN.A4.lastAirRotation)/60000));
+  const gndMinsLeft=Math.max(0,120-Math.round((Date.now()-SN.A4.lastGroundRotation)/60000));
+  const airBatC=SN.A4.airBattery<30?'r':SN.A4.airBattery<60?'a':'g';
+  const gndBatC=SN.A4.groundBattery<30?'r':SN.A4.groundBattery<60?'a':'g';
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--amber)">A4</div>
+    <div><div class="ph-name">ENTEGRE KEŞİF</div><div class="ph-cat">A4-A (VTOL HAVA) + A4-G (KARA ROVEr) · TERMAL + LiDAR</div></div>
+    <div class="ph-right">
+      ${SN.A4.deployed?'<div class="pill g">A4-A UÇUŞTA</div>':''} 
+      ${SN.A4.groundDeployed?'<div class="pill a">A4-G SAHADA</div>':''} 
+      ${!SN.A4.deployed&&!SN.A4.groundDeployed?'<div class="pill x">HER İKİ BİRİM HANGARDA</div>':''} 
+    </div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'a4-air')">A4-A HAVA</div>
+    <div class="tab" onclick="swTab(this,'a4-gnd')">A4-G KARA</div>
+    <div class="tab" onclick="swTab(this,'a4-devr')">DEVRİYE_TAKVIMI</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="a4-air"><div class="pad">
+      <div class="g2" style="margin-bottom:8px;">
+        <div class="card">
+          <div class="ct">DURUM</div>
+          <div class="cv ${SN.A4.deployed?'g':'a'}" style="font-size:20px;">${SN.A4.deployed?'UÇUŞTA':'HANGARDA'}</div>
+        </div>
+        <div class="card">
+          <div class="ct">BATARYA</div>
+          <div class="cv ${airBatC}">${Math.round(SN.A4.airBattery)}%</div>
+          <div class="bw" style="margin-top:4px;"><div class="bt"><div class="bf ${airBatC}" style="width:${Math.round(SN.A4.airBattery)}%"></div></div></div>
+        </div>
+      </div>
+      <div class="ab ${SN.A4.deployed?'g':'x'}" style="margin-bottom:8px;">
+        ${SN.A4.deployed?'Aktif görevde — Füzyon ağırlığı 1.0 · Termal+EO+LiDAR':'Hangarda bekliyor — Çıkış için ÇIKIŞ EMRİ ver'}
+      </div>
+      <div class="row">
+        <button class="btn ${SN.A4.deployed?'a':'g'}" onclick="SN.A4.deployed=!SN.A4.deployed;SN.A4.weight=SN.A4.deployed?1.0:.7;if(SN.A4.deployed)SN.A4.lastAirRotation=Date.now();sysLog('[ A4-A ] '+(SN.A4.deployed?'Çıkış — Füzyon 1.0':'Geri çağırma — Hangar'),SN.A4.deployed?'g':'a');panelA4(document.getElementById('content-area'))">${SN.A4.deployed?'⬇ GERİ ÇAĞIR':'⬆ ÇIKIŞ EMRİ'}</button>
+        ${SN.A4.deployed?'<button class="btn b sm" onclick="sysLog(\'[ A4-A ] Snapshot alindi.\',\'b\');">📷 SNAPSHOT</button>':''}
+      </div>
+      <div class="sep"></div>
+      <div class="tog-row"><div class="tog-lbl">Sessiz Uçuş Modu</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Termal Görüntü Aktif</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Otonom Tehdit Takibi</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="ab a" style="margin-top:8px;"><strong>DEVRİYE DEĞİŞİMİ:</strong> Saatlik otomatik rotasyon. Sonraki: ${airMinsLeft} dk</div>
+    </div></div>
+    <div class="tc" id="a4-gnd"><div class="pad">
+      <div class="g2" style="margin-bottom:8px;">
+        <div class="card">
+          <div class="ct">DURUM</div>
+          <div class="cv ${SN.A4.groundDeployed?'a':'x'}" style="font-size:20px;">${SN.A4.groundDeployed?'SAHADA':'HANGARDA'}</div>
+        </div>
+        <div class="card">
+          <div class="ct">BATARYA</div>
+          <div class="cv ${gndBatC}">${Math.round(SN.A4.groundBattery)}%</div>
+          <div class="bw" style="margin-top:4px;"><div class="bt"><div class="bf ${gndBatC}" style="width:${Math.round(SN.A4.groundBattery)}%"></div></div></div>
+        </div>
+      </div>
+      <div class="ab ${SN.A4.groundDeployed?'a':'x'}" style="margin-bottom:8px;">
+        ${SN.A4.groundDeployed?'Aktif devriyede — Termal kaplama · LiDAR · RF Yedek':'Hangarda bekliyor — Çıkış için ÇIKIŞ EMRİ ver'}
+      </div>
+      <div class="row">
+        <button class="btn ${SN.A4.groundDeployed?'a':'g'}" onclick="toggleA4Ground()">${SN.A4.groundDeployed?'⬇ GERİ ÇAĞIR':'⬆ ÇIKIŞ EMRİ'}</button>
+        ${SN.A4.groundDeployed?'<button class="btn r sm" onclick="acilA4G()">🚨 ACİL GERİ DÖN</button>':''}
+      </div>
+      <div class="sep"></div>
+      <div class="tog-row"><div class="tog-lbl">Termal Hayalet Kaplama</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">RF Yedek (Lazer Kesilince)</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Otonom Geri Dönüş (Batarya %15 altı)</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="ab a" style="margin-top:8px;"><strong>DEVRİYE DEĞİŞİMİ:</strong> 2 saatlik rotasyon. Sonraki: ${gndMinsLeft} dk</div>
+    </div></div>
+    <div class="tc" id="a4-devr"><div class="pad">
+      <div class="ct">DEVRİYE TAKVİMİ</div>
+      <div class="ab b" style="margin-bottom:8px;">Devriye değişimi gerçek saat ile takip edilir. Sayfayı kapatmadan açık tutun.</div>
+      <table class="dt"><thead><tr><th>BİRİM</th><th>DURUM</th><th>SON ÇIKIŞ</th><th>SONR. DEĞİŞİM</th><th>BATARYA</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="g">A4-A HAVA</td>
+          <td class="${SN.A4.deployed?'g':'x'}">${SN.A4.deployed?'UÇUŞTA':'HANGARDA'}</td>
+          <td>${SN.A4.deployed?new Date(SN.A4.lastAirRotation).toLocaleTimeString('tr',{hour12:false}):'—'}</td>
+          <td class="${airMinsLeft<15?'r':'a'}">${airMinsLeft} dk</td>
+          <td class="${airBatC}">${Math.round(SN.A4.airBattery)}%</td>
+        </tr>
+        <tr>
+          <td class="b">A4-G KARA</td>
+          <td class="${SN.A4.groundDeployed?'a':'x'}">${SN.A4.groundDeployed?'SAHADA':'HANGARDA'}</td>
+          <td>${SN.A4.groundDeployed?new Date(SN.A4.lastGroundRotation).toLocaleTimeString('tr',{hour12:false}):'—'}</td>
+          <td class="${gndMinsLeft<20?'r':'a'}">${gndMinsLeft} dk</td>
+          <td class="${gndBatC}">${Math.round(SN.A4.groundBattery)}%</td>
+        </tr>
+      </tbody></table>
+      <div class="sep"></div>
+      <div class="row">
+        <button class="btn a" onclick="sysLog('[ A4 ] Devriye programı güncellendi — Tüm birimler hazır.','a')">PROGRAMı GÜNCELLE</button>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  A5 PANEL
+// ═══════════════════════════════════════════
+function panelA5(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--green)">A5</div>
+    <div><div class="ph-name">SİSMİK-AKUSTİK</div><div class="ph-cat">PASİF · YER ALTI + YÜZEY · TÜNEL ALARM</div></div>
+    <div class="ph-right"><div class="pill g">PASİF İZLEME</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'a5-wave')">SİSMİK_DALGA</div>
+    <div class="tab" onclick="swTab(this,'a5-det')">TESPİTLER</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="a5-wave"><div class="pad">
+      <div class="ct">SİSMİK SPEKTROGRAM — CANLI</div>
+      <canvas id="a5-c" width="500" height="100" style="display:block;width:100%;height:100px;border:1px solid var(--b1);"></canvas>
+      <div class="muted" style="margin-top:4px;">Ritmik atımlar = Piyade · Sürekli düşük frekans = Araç · Periyodik derin = Tünel kazısı</div>
+      <div class="sep"></div>
+      ${entities.filter(e=>e.state!=='killed'&&(e.sr.A5||0)>0.4).map(e=>`<div class="ab a"><strong>${e.id}</strong> — ${TT[e.ti].label} · A5: %${Math.round((e.sr.A5||0)*100)} · ${Math.round(e.dist)}m</div>`).join('')||'<div class="ab g">Sismik eşik altında.</div>'}
+    </div></div>
+    <div class="tc" id="a5-det"><div class="pad">
+      <div class="ct">TESPİTLER</div>
+      <table class="dt"><thead><tr><th>KAYNAK</th><th>TİP</th><th>A5%</th><th>MES.</th></tr></thead>
+      <tbody>${entities.filter(e=>e.state!=='killed').map(e=>{const v=Math.round((e.sr.A5||0)*100);return`<tr><td class="g">${e.id}</td><td>${TT[e.ti].label}</td><td class="${v>70?'g':v>40?'a':'r'}">${v}%</td><td>${Math.round(e.dist)}m</td></tr>`;}).join('')||'<tr><td colspan="4" class="muted" style="text-align:center;padding:10px;">Tespit yok</td></tr>'}
+      </tbody></table>
+      <div class="sep"></div>
+      <div class="row">
+        <button class="btn r sm" onclick="const t=entities.some(e=>TT[e.ti].type==='TÜNEL'&&e.state!=='killed');sysLog('[ A5 ] Tünel: '+(t?'ALARM — Ritmik kazı tespit edildi.':'TEMİZ'),t?'r':'g')">TÜNEL ALARM</button>
+        <button class="btn g sm" onclick="sysLog('[ A5 ] Konum sabitlendi — A4 rota görevi.','g')">KONUMU SABİTLE → A4</button>
+      </div>
+      <div class="sl-row" style="margin-top:8px;"><div class="sl-lbl"><span>HASSASİYET</span><span id="a5-sv">65%</span></div><input type="range" min="10" max="100" value="65" oninput="document.getElementById('a5-sv').textContent=this.value+'%'"></div>
+    </div></div>
+  </div>`;
+  drawA5Wave();
+}
+let a5ph=0;
+function drawA5Wave(){const c=document.getElementById('a5-c');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height;ctx.fillStyle='rgba(3,6,8,.35)';ctx.fillRect(0,0,W,H);a5ph+=.05;ctx.strokeStyle='rgba(0,255,136,.65)';ctx.lineWidth=1.2;ctx.beginPath();for(let x=0;x<W;x++){const t=x/W*Math.PI*10;let y=H/2+Math.sin(t+a5ph)*3;entities.filter(e=>e.state!=='killed').forEach((e,i)=>{const s=(e.sr.A5||0);y+=Math.sin(t*.8+a5ph*.4+i)*12*s*(Math.sin(t*1.5)>0.6?1:.15);});y+=(Math.random()-.5)*2;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();if(ST.sys==='A5')requestAnimationFrame(drawA5Wave);}
+
+// ═══════════════════════════════════════════
+//  E PANELS
+// ═══════════════════════════════════════════
+function panelE1(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--amber)">E1</div>
+    <div><div class="ph-name">OPTİK DAZZLER</div><div class="ph-cat">LAZER KÖRLEME · FSM HIZLI AYNA</div></div>
+    <div class="ph-right"><div class="pill ${EW.E1.active?'a':'x'}">${EW.E1.active?'EMİSYON AKTİF':'STANDBY'}</div></div></div>
+  <div class="panel-body"><div class="pad">
+    <div class="ct">HEDEF SEÇ — DAZZLE ANGAJMAN</div>
+    <table class="dt"><thead><tr><th>HEDEF</th><th>TİP</th><th>OPTİK</th><th>MES.</th><th>İŞLEM</th></tr></thead>
+    <tbody>${entities.filter(e=>e.state!=='killed'&&TT[e.ti].kr>0).map(e=>{const tt=TT[e.ti];const hasOptik=tt.type.includes('DRONE')||tt.type==='KAMİKAZE';return`<tr><td class="g">${e.id}</td><td>${tt.label}</td><td class="${hasOptik?'g':'r'}">${hasOptik?'OPTİK VAR':'YOK'}</td><td>${Math.round(e.dist)}m</td><td><button class="btn a sm" onclick="doEngage('${e.id}','E1');EW.E1.active=true;setTimeout(()=>EW.E1.active=false,2500)" ${!hasOptik||e.state!=='approaching'?'disabled':''}>DAZZLE</button></td></tr>`;}).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:10px">Hedef yok</td></tr>'}
+    </tbody></table>
+    <div class="sep"></div>
+    <div class="ct">IŞIN MODU</div>
+    ${[['Körleme','Sürekli beyazlatır'],['Stroboskop','Dijital kamera bozar'],['NIR_ONLY','Kızılötesi — Sis/toz']].map(([m,d])=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--b1);"><button class="btn a sm ${EW.E1.mode===m?'on':''}" onclick="EW.E1.mode='${m}';sysLog('[ E1 ] Mod: ${m}','a')">${m}</button><div class="muted">${d}</div></div>`).join('')}
+    <div class="sl-row" style="margin-top:8px;"><div class="sl-lbl"><span>GÜÇ</span><span id="e1-pw">${EW.E1.power}%</span></div><input type="range" min="10" max="100" value="${EW.E1.power}" oninput="EW.E1.power=parseInt(this.value);document.getElementById('e1-pw').textContent=this.value+'%'"></div>
+  </div></div>`;
+}
+
+function panelE2(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--amber)">E2</div>
+    <div><div class="ph-name">LRAD AKUSTİK</div><div class="ph-cat">158 dB · 3500m · İNFRASONİK</div></div>
+    <div class="ph-right"><div class="pill ${EW.E2.active?'a':'g'}">${EW.E2.active?'YAYINDA':'HİZALANDI'}</div></div></div>
+  <div class="panel-body"><div class="pad">
+    <div class="row">${['K/D Kulesi','K/B Kulesi','G Kulesi'].map(u=>`<button class="btn a sm" onclick="sysLog('[ E2 ] Ünite: ${u}','a')">${u}</button>`).join('')}</div>
+    <div class="sl-row"><div class="sl-lbl"><span>HÜZME AÇISI</span><span id="e2-ang">${EW.E2.angle}°</span></div><input type="range" min="2.5" max="15" step=".5" value="${EW.E2.angle}" oninput="EW.E2.angle=parseFloat(this.value);document.getElementById('e2-ang').textContent=this.value+'°'"></div>
+    <div class="sep"></div>
+    ${[['Uyar_Tahliye','Çok dilli uyarı'],['Yüksek_Frekans','2-5kHz ton'],['Dinamik_Darbe','Sersemletme']].map(([m,d])=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--b1);"><button class="btn a sm" onclick="EW.E2.mode='${m}';sysLog('[ E2 ] ${m} yayınlanıyor.','a')">${m}</button><div class="muted">${d}</div></div>`).join('')}
+    <div class="sep"></div>
+    <div class="row"><button class="btn ${EW.E2.active?'on a':'a'}" onclick="EW.E2.active=!EW.E2.active;sysLog('[ E2 ] '+(EW.E2.active?'Başlatıldı':'Durduruldu'),EW.E2.active?'a':'');panelE2(document.getElementById('content-area'))">${EW.E2.active?'DURDUR':'DİNAMİK DARBE BAŞLAT'}</button></div>
+    <div class="ab a" style="margin-top:8px;"><strong>500m ALTINDA:</strong> Otomatik infrasonik mod devreye girer.</div>
+  </div></div>`;
+}
+
+function panelE3(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--purple)">E3</div>
+    <div><div class="ph-name">EW JAMMER</div><div class="ph-cat">400MHz-6GHz · AESA EW · PROTOKOL KIRMA</div></div>
+    <div class="ph-right"><div class="pill ${EW.E3.active?'u':'x'}">${EW.E3.active?EW.E3.mode:'SPEKTRUM TARAMA'}</div></div></div>
+  <div class="panel-body"><div class="pad">
+    <div class="ct">HEDEF — RF ANGAJMAN</div>
+    <table class="dt"><thead><tr><th>HEDEF</th><th>TİP</th><th>A2%</th><th>MES.</th><th>İŞLEM</th></tr></thead>
+    <tbody>${entities.filter(e=>e.state!=='killed').map(e=>{const v=Math.round((e.sr.A2||0)*100);return`<tr><td class="g">${e.id}</td><td>${TT[e.ti].label}</td><td class="${v>60?'g':'a'}">${v}%</td><td>${Math.round(e.dist)}m</td><td><button class="btn u sm" onclick="ewSoft('${e.id}')">EW BASK</button></td></tr>`;}).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:10px">Hedef yok</td></tr>'}
+    </tbody></table>
+    <div class="sep"></div>
+    ${[['KABA_GÜRÜLTÜ','Bandı tamamen boğar','r'],['SAHTE_KONUM','Yanlış koordinat enjekte','a'],['PROTOKOL_KIRMA','Drone kontrolünü ele geç','g'],['REAKTİF_JAMMING','Sadece karşılıklı yayın','b']].map(([m,d,c])=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--b1);"><button class="btn ${c} sm ${EW.E3.mode===m?'on':''}" onclick="EW.E3.mode='${m}';sysLog('[ E3 ] Mod: ${m}','u');panelE3(document.getElementById('content-area'))">${m}</button><div class="muted">${d}</div></div>`).join('')}
+    <div class="sep"></div>
+    <div class="row">
+      <button class="btn ${EW.E3.beam==='Dar'?'u on':'u'} sm" onclick="EW.E3.beam='Dar';sysLog('[ E3 ] Dar hüzme.','u')">DAR 5°</button>
+      <button class="btn ${EW.E3.beam==='Geniş'?'u on':'u'} sm" onclick="EW.E3.beam='Geniş';sysLog('[ E3 ] Geniş hüzme — Sürü savunması.','u')">GENİŞ 15°</button>
+      <button class="btn g sm" onclick="sysLog('[ E3 ] FİLTRE_AKTİF — Dost frekanslar koruma altında.','g')">FİLTRE_AKTİF</button>
+    </div>
+  </div></div>`;
+}
+
+// ═══════════════════════════════════════════
+//  Y PANELS
+// ═══════════════════════════════════════════
+function panelY1(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--red)">Y1</div>
+    <div><div class="ph-name">UZAKTAN KOMUTALI TARET</div><div class="ph-cat">30mm TOP · 12.7mm HMG · AT FÜZE · JİROSKOBİK STABİLİZASYON</div></div>
+    <div class="ph-right"><div class="pill ${WPN.Y1.locked?'r':'g'}">${WPN.Y1.locked?'KİLİTLİ: '+WPN.Y1.locked:'STANDBY'}</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'y1-eng')">ANGAJMAN</div>
+    <div class="tab" onclick="swTab(this,'y1-ammo')">MÜHİMMAT</div>
+    <div class="tab" onclick="swTab(this,'y1-mode')">ATIŞ_MODU</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="y1-eng"><div class="pad">
+      <div class="ct">KİLİT & ATIŞ — OPERATÖR ONAYI ZORUNLU</div>
+      <table class="dt"><thead><tr><th>HEDEF</th><th>TİP</th><th>FÜZYON</th><th>MES.</th><th>ETA</th><th>KİLİT</th><th>ATIŞ ONA</th></tr></thead>
+      <tbody>${entities.filter(e=>e.state!=='killed'&&TT[e.ti].kr>0).map(e=>{const tt=TT[e.ti];const isLocked=WPN.Y1.locked===e.id;return`<tr>
+        <td class="g">${e.id}</td><td>${tt.label}</td>
+        <td class="${e.fs>75?'r':e.fs>50?'a':'g'}">${e.fs}%</td>
+        <td class="${e.dist<400?'r':''}">${Math.round(e.dist)}m</td>
+        <td class="${e.eta<30?'r':e.eta<90?'a':''}">${tt.spd>0?e.eta+'s':'—'}</td>
+        <td><button class="btn ${isLocked?'r on':'a'} sm" onclick="WPN.Y1.locked=WPN.Y1.locked==='${e.id}'?null:'${e.id}';sysLog('[ Y1 ] ${e.id}: '+(WPN.Y1.locked?'Kilitlendi.':'Kilit kaldırıldı.'),WPN.Y1.locked?'r':'');panelY1(document.getElementById('content-area'))">${isLocked?'KİLİTLİ':'KİLİTLE'}</button></td>
+        <td><button class="btn r sm" onclick="doEngage('${e.id}','Y1');WPN.Y1.locked=null;sysLog('[ Y1 ] ATIŞ ONAYLANDI — ${e.id}.','r');panelY1(document.getElementById('content-area'))" ${e.state!=='approaching'?'disabled':''}>ATIŞ</button></td>
+      </tr>`;}).join('')||'<tr><td colspan="7" class="muted" style="text-align:center;padding:10px">Uygun hedef yok</td></tr>'}
+      </tbody></table>
+      <div class="sep"></div>
+      <div class="bw"><div class="bl"><span>NAMLU ISISI</span><span>${WPN.Y1.temp.toFixed(0)}°C</span></div><div class="bt"><div class="bf ${WPN.Y1.temp>70?'r':WPN.Y1.temp>50?'a':'g'}" style="width:${WPN.Y1.temp}%"></div></div></div>
+      ${WPN.Y1.temp>70?'<div class="ab r">SOĞUTMA_BEKLENİYOR — Atış hızı düşürüldü.</div>':''}
+    </div></div>
+    <div class="tc" id="y1-ammo"><div class="pad">
+      <div class="g3">
+        <div class="card"><div class="ct">30mm AP</div><div class="cv ${WPN.Y1.ammo.ap<50?'r':'g'}">${WPN.Y1.ammo.ap}</div></div>
+        <div class="card"><div class="ct">AİRBURST</div><div class="cv ${WPN.Y1.ammo.ab<20?'r':'a'}">${WPN.Y1.ammo.ab}</div></div>
+        <div class="card"><div class="ct">12.7mm HMG</div><div class="cv b">${WPN.Y1.ammo.hb}</div></div>
+      </div>
+      <div class="sep"></div>
+      <button class="btn g" onclick="WPN.Y4.docking=true;sysLog('[ Y4 ] Y1 ikmal talebi — Kenetleme başlatıldı.','g');setTimeout(()=>{WPN.Y4.docking=false;const apReful=Math.min(WPN.Y4.supplyAP,220-WPN.Y1.ammo.ap);WPN.Y1.ammo.ap+=apReful;WPN.Y4.supplyAP=Math.max(0,WPN.Y4.supplyAP-apReful);WPN.Y4.ammoLoad=Math.round(WPN.Y4.supplyAP/180*100);sysLog('[ Y4 ] Y1 ikmali: +'+apReful+'AP. Y4 depo: '+WPN.Y4.supplyAP+' AP kaldı.','g');},5000)">Y4 İKMAL TALEP ET</button>
+    </div></div>
+    <div class="tc" id="y1-mode"><div class="pad">
+      <div class="row">${['Tekli','Darbeli (Burst)','Tam Otomatik'].map(m=>`<button class="btn r sm ${WPN.Y1.mode===m?'on':''}" onclick="WPN.Y1.mode='${m}';sysLog('[ Y1 ] Atış modu: ${m}','r');panelY1(document.getElementById('content-area'))">${m}</button>`).join('')}</div>
+      <div class="ab a" style="margin-top:10px;"><strong>YUMUŞAK HEDEF:</strong> E1/E3 ile etkisizleştirilmiş hedeflerde imha kolaylaşır.</div>
+    </div></div>
+  </div>`;
+}
+
+function panelY2(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--red)">Y2</div>
+    <div><div class="ph-name">GEZİCİ MÜHİMMAT</div><div class="ph-cat">KAMİKAZE · LOITERING · NLOS · İNSAN ONAYI ZORUNLU</div></div>
+    <div class="ph-right"><div class="pill ${WPN.Y2.deployed?'r':WPN.Y2.armed?'a':'x'}">${WPN.Y2.deployed?'UÇUŞTA':WPN.Y2.armed?'ARMED':'HAZIR'}</div></div></div>
+  <div class="panel-body"><div class="pad">
+    <div class="g3">
+      <div class="card"><div class="ct">DURUM</div><div class="cv ${WPN.Y2.deployed?'r':WPN.Y2.armed?'a':'g'}" style="font-size:18px;">${WPN.Y2.deployed?'UÇUŞTA':WPN.Y2.armed?'ARMED':'HAZIR'}</div></div>
+      <div class="card"><div class="ct">BATARYA</div><div class="cv ${WPN.Y2.battery<30?'r':'g'}">${WPN.Y2.battery}%</div></div>
+      <div class="card"><div class="ct">EMNİYET</div><div class="cv ${WPN.Y2.armed?'r':'a'}">${WPN.Y2.armed?'ARMED':'GÜVENLİ'}</div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="ct">HEDEF</div>
+    <table class="dt"><thead><tr><th>HEDEF</th><th>TİP</th><th>FÜZYON</th><th>MES.</th><th>İŞLEM</th></tr></thead>
+    <tbody>${entities.filter(e=>e.state!=='killed'&&TT[e.ti].kr>0).map(e=>`<tr><td class="g">${e.id}</td><td>${TT[e.ti].label}</td><td class="${e.fs>75?'r':'a'}">${e.fs}%</td><td>${Math.round(e.dist)}m</td><td><button class="btn r sm" onclick="WPN.Y2.deployed=true;WPN.Y2.target='${e.id}';WPN.Y2.battery=78;sysLog('[ Y2 ] FIRLATILDI — ${e.id}.','r');panelY2(document.getElementById('content-area'))" ${WPN.Y2.deployed||e.state!=='approaching'?'disabled':''}>FIRLATIP KİLİTLE</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:10px">Hedef yok</td></tr>'}
+    </tbody></table>
+    <div class="sep"></div>
+    <div class="row">
+      <button class="btn ${WPN.Y2.armed?'r on':'a'}" onclick="WPN.Y2.armed=!WPN.Y2.armed;sysLog('[ Y2 ] Emniyet: '+(WPN.Y2.armed?'ARMED':'GÜVENLİ'),WPN.Y2.armed?'r':'g');panelY2(document.getElementById('content-area'))" ${!WPN.Y2.deployed?'disabled':''}>ARMED</button>
+      <button class="btn r" onclick="if(WPN.Y2.target)doEngage(WPN.Y2.target,'Y2');WPN.Y2.deployed=false;WPN.Y2.armed=false;WPN.Y2.battery=0;WPN.Y2.target=null;sysLog('[ Y2 ] DALİŞ ONAYLANDI.','r');panelY2(document.getElementById('content-area'))" ${!WPN.Y2.armed?'disabled':''}>⚡ ENGAGE</button>
+      <button class="btn g" onclick="WPN.Y2.deployed=false;WPN.Y2.armed=false;WPN.Y2.target=null;sysLog('[ Y2 ] ABORT — Güvenli imha.','g');panelY2(document.getElementById('content-area'))">İPTAL (ABORT)</button>
+    </div>
+    <div class="ab r" style="margin-top:8px;"><strong>SAHAya SİVİL GİRERSE:</strong> ABORT ile anında iptal edin.</div>
+  </div></div>`;
+}
+
+function panelY3(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--red)">Y3</div>
+    <div><div class="ph-name">CIWS BÖLGE KORUMA</div><div class="ph-cat">GATLING · X+Ka-BAND · OTONOM ROE · MANUEL ATIŞ</div></div>
+    <div class="ph-right"><div class="pill ${WPN.Y3.roeActive?'r':'x'}">${WPN.Y3.roeActive?'ROE AKTİF: '+WPN.Y3.roeRange+'m':'ROE KAPALI'}</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'y3-roe')">ROE_KONTROL</div>
+    <div class="tab" onclick="swTab(this,'y3-fire')">MANUEL_ATIŞ</div>
+    <div class="tab" onclick="swTab(this,'y3-modes')">ATIŞ_MODLARI</div>
+    <div class="tab" onclick="swTab(this,'y3-log')">ANGAJMAN_LOG</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="y3-roe"><div class="pad">
+      <div class="g2" style="margin-bottom:8px;">
+        <div class="card"><div class="ct">GATLING MERMİSİ</div>
+          <div class="cv ${WPN.Y3.ammo<300?'r':WPN.Y3.ammo<600?'a':'g'}">${WPN.Y3.ammo}</div>
+          <div class="bw" style="margin-top:4px;"><div class="bt"><div class="bf ${WPN.Y3.ammo<300?'r':WPN.Y3.ammo<600?'a':'g'}" style="width:${Math.round(WPN.Y3.ammo/WPN.Y3.maxAmmo*100)}%"></div></div></div>
+          ${WPN.Y3.ammo<200?'<div class="ab r" style="margin-top:4px;">⚠ KRİTİK — Y4 İKMAL GEREKLİ</div>':''}
+        </div>
+        <div class="card"><div class="ct">ANGAJMANLAR</div><div class="cv a" style="font-size:22px;">${entities.filter(e=>e.engBy.includes('Y3')).length}</div><div class="cs">TOPLAM HEDEF</div></div>
+      </div>
+      <div class="sl-row"><div class="sl-lbl"><span>ROE KRİTİK MESAFE</span><span id="y3-dist">${WPN.Y3.roeRange}m</span></div>
+      <input type="range" min="200" max="1500" step="50" value="${WPN.Y3.roeRange}" oninput="WPN.Y3.roeRange=parseInt(this.value);document.getElementById('y3-dist').textContent=this.value+'m';sysLog('[ Y3 ] ROE mesafesi guncellendi: '+this.value+'m','b')"></div>
+      <div class="tog-row"><div class="tog-lbl">OTONOM ATEŞ YETKİSİ (ROE)</div><label class="tog"><input type="checkbox" ${WPN.Y3.roeActive?'checked':''} onchange="WPN.Y3.roeActive=this.checked;sysLog('[ Y3 ] ROE: '+(this.checked?'AKTİF':'KAPALI'),this.checked?'r':'g')"><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Sürü Önceliği (Drone Sürüsü ilk)</div><label class="tog"><input type="checkbox" checked onchange="WPN.Y3.swarmPriority=this.checked"><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Hibrit Mod (E3 önce, Gatling sonra)</div><label class="tog"><input type="checkbox" checked onchange="WPN.Y3.hybridMode=this.checked"><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="ab a" style="margin-top:8px;"><strong>HİBRİT:</strong> Önce E3 Soft-Kill dener — başarısızsa Gatling devreye girer.</div>
+    </div></div>
+    <div class="tc" id="y3-fire"><div class="pad">
+      <div class="ct">ATIŞ MODU SEÇ</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:10px;background:var(--panel);border:1px solid var(--b1);">
+        ${[['BURST_3','3 El','8'],['BURST_10','10 El','18'],['TARAMA','Tarama','35'],['KESME','Kesme','55']].map(([m,lbl,cost])=>
+          `<button class="btn r sm ${(WPN.Y3.fireMode||'BURST_10')===m?'on':''}"
+            onclick="WPN.Y3.fireMode='${m}';sysLog('[ Y3 ] Atis modu: ${m} (~${cost} mermi/angajman)','r');panelY3(document.getElementById('content-area'))"
+            title="~${cost} mermi/angajman">${lbl} <span style="font-size:10px;opacity:.6;">(~${cost})</span></button>`
+        ).join('')}
+        <span style="margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--amber);align-self:center;">
+          SEÇİLİ: ${WPN.Y3.fireMode||'BURST_10'} · MERMI: ${WPN.Y3.ammo}/${WPN.Y3.maxAmmo}
+        </span>
+      </div>
+      <div class="ct" style="margin-top:6px;">HEDEF SEÇ — MANUEL ATIŞ</div>
+      ${entities.filter(e=>e.state!=='killed'&&TT[e.ti].kr>0).length===0?'<div class="ab x">Manuel angajman için aktif tehdit yok.</div>':
+      entities.filter(e=>e.state!=='killed'&&TT[e.ti].kr>0).map(e=>{
+        const tt=TT[e.ti];
+        const inRange=e.dist<=WPN.Y3.roeRange;
+        const ammoCost={'BURST_3':8,'BURST_10':18,'TARAMA':35,'KESME':55}[WPN.Y3.fireMode||'BURST_10'];
+        return`<div class="fc" style="margin:5px 0;">
+          <div class="fc-head">
+            <div>
+              <div class="fc-id-row">${e.id} · ${tt.icon} · ${Math.round(e.dist)}m · ETA: ${tt.spd>0?e.eta+'s':'—'}</div>
+              <div class="fc-desc" style="font-size:16px;">${tt.label}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="pill ${inRange?'r':'x'}">${inRange?'MENZİLDE':'KAPSAM DIŞI'}</div>
+              <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--textd);margin-top:4px;">FÜZYON: ${e.fs}% · ~${ammoCost} mermi</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
+            <button class="btn r sm" onclick="doEngage('${e.id}','Y3');sysLog('[ Y3 ] '+('${WPN.Y3.fireMode||'BURST_10'}' )+' atisi — ${e.id}','r');panelY3(document.getElementById('content-area'))" ${e.state!=='approaching'||WPN.Y3.ammo<10||!inRange?'disabled':''}>🔫 ATIŞ</button>
+            <button class="btn a sm" onclick="WPN.Y3.roeRange=Math.max(200,Math.round(${e.dist}+150));sysLog('[ Y3 ] ROE mesafesi ${Math.round(e.dist)+150}m olarak ayarlandi','b');panelY3(document.getElementById('content-area'))">ROE → ${Math.round(e.dist)+150}m</button>
+            <button class="btn u sm" onclick="ewSoft('${e.id}');sysLog('[ Y3+E3 ] ${e.id} Soft-Kill.','u')">E3 SOFT-KILL</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div></div>
+    <div class="tc" id="y3-modes"><div class="pad">
+      <div class="ct">ATIŞ MODU</div>
+      ${[
+        ['BURST_3','Kısa patlama (3 el)','En az mermi tüketimi',8],
+        ['BURST_10','Orta patlama (10 el)','Standart angajman',18],
+        ['TARAMA','Geniş tarama','Sürü karşıtı — Çok mermi',35],
+        ['KESME','Sürekli ateş','Zırhlı hedef / acil durum',55],
+      ].map(([m,lbl,desc,cost])=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1);">
+        <button class="btn r sm ${(WPN.Y3.fireMode||'BURST_10')===m?'on':''}" onclick="WPN.Y3.fireMode='${m}';sysLog('[ Y3 ] Ateş modu: ${m}','r');panelY3(document.getElementById('content-area'))">${m}</button>
+        <div><div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--texth);">${lbl}</div><div class="muted">${desc} — ~${cost} mermi/angajman</div></div>
+      </div>`).join('')}
+      <div class="sep"></div>
+      <div class="tog-row"><div class="tog-lbl">Programlanabilir Mühimmat (AHEAD)</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+      <div class="tog-row"><div class="tog-lbl">Termal Görüntü Takibi</div><label class="tog"><input type="checkbox" checked><div class="tog-tr"></div><div class="tog-th"></div></label></div>
+    </div></div>
+    <div class="tc" id="y3-log"><div class="pad">
+      <div class="ct">ANGAJMAN GEÇMİŞİ</div>
+      ${entities.filter(e=>e.engBy.includes('Y3')).map(e=>`<div class="ab ${e.state==='killed'?'g':'r'}">${e.id} — ${TT[e.ti].label} — ${e.state==='killed'?'✓ İMHA EDİLDİ':'✗ ISKALANIDI'}</div>`).join('')||'<div class="ab x">Angajman kaydı yok.</div>'}
+      <div class="sep"></div>
+      <div class="ab g"><strong>VERİMLİ İMHA:</strong> AHEAD mühimmatı — Programlanabilir patlama noktası.</div>
+    </div></div>
+  </div>`;
+}
+
+function panelY4(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--green)">Y4</div>
+    <div><div class="ph-name">OTONOM LOJİSTİK</div><div class="ph-cat">DESTEK PLATFORM · OTOMATİK İKMAL</div></div>
+    <div class="ph-right"><div class="pill g">${WPN.Y4.docking?'KENETLEME':'ROTADA'}</div></div></div>
+  <div class="panel-body"><div class="pad">
+    <div class="g3">
+      <div class="card"><div class="ct">MÜHİMMAT YÜKÜ</div><div class="cv ${WPN.Y4.ammoLoad<30?'r':'g'}">${WPN.Y4.ammoLoad}%</div></div>
+      <div class="card"><div class="ct">BATARYA</div><div class="cv ${WPN.Y4.battery<30?'r':'g'}">${WPN.Y4.battery}%</div></div>
+      <div class="card"><div class="ct">DURUM</div><div class="cv a" style="font-size:16px;">${WPN.Y4.docking?'KENETLEME':'ROTA'}</div></div>
+    </div>
+    <div class="g3" style="margin-top:2px;">
+      <div class="card"><div class="ct">AP STOK</div><div class="cv ${WPN.Y4.supplyAP<60?'r':WPN.Y4.supplyAP<120?'a':'g'}" style="font-size:22px;">${WPN.Y4.supplyAP}</div><div class="cs">30mm AP</div></div>
+      <div class="card"><div class="ct">HMG STOK</div><div class="cv b" style="font-size:22px;">${WPN.Y4.supplyHB}</div><div class="cs">12.7mm</div></div>
+      <div class="card"><div class="ct">GATLİNG STOK</div><div class="cv ${WPN.Y4.supplyGatling<200?'r':WPN.Y4.supplyGatling<500?'a':'g'}" style="font-size:22px;">${WPN.Y4.supplyGatling}</div><div class="cs">Y3</div></div>
+    </div>
+    <div class="ab ${WPN.Y1.ammo.ap<50||WPN.Y3.ammo<300?'r':'a'}" style="margin-top:8px;">Y1 AP: ${WPN.Y1.ammo.ap}/${WPN.Y1.maxAmmo.ap} · Y3 Gatling: ${WPN.Y3.ammo}/${WPN.Y3.maxAmmo}</div>
+    <div class="sep"></div>
+    <div class="row">
+      <button class="btn g" onclick="WPN.Y4.docking=true;sysLog('[ Y4 ] Y1 Kuzey tareti için rota hesaplandı.','g');setTimeout(()=>{WPN.Y4.docking=false;const apRef=Math.min(WPN.Y4.supplyAP,220-WPN.Y1.ammo.ap);WPN.Y1.ammo.ap+=apRef;WPN.Y4.supplyAP=Math.max(0,WPN.Y4.supplyAP-apRef);WPN.Y4.ammoLoad=Math.round(WPN.Y4.supplyAP/180*100);sysLog('[ Y4 ] Y1 ikmali: +'+apRef+' AP. Y4 depo: '+WPN.Y4.supplyAP+' AP kaldı.','g');panelY4(document.getElementById('content-area'));},5000)">Y1 TARETI İKMAL</button>
+      <button class="btn r sm" onclick="if(WPN.Y4.supplyGatling<50){sysLog('[ Y4 ] Gatling stok yetersiz!','r');return;}WPN.Y4.docking=true;sysLog('[ Y4 ] Y3 Gatling ikmal rotada.','r');setTimeout(()=>{const gRef=Math.min(WPN.Y4.supplyGatling,WPN.Y3.maxAmmo-WPN.Y3.ammo);WPN.Y3.ammo+=gRef;WPN.Y4.supplyGatling-=gRef;if(WPN.Y3.ammo>0)WPN.Y3.roeActive=true;WPN.Y4.docking=false;sysLog('[ Y4 ] Y3 +'+gRef+' mermi.','g');panelY4(document.getElementById('content-area'));},4000)">Y3 GATLİNG İKMAL</button>
+      <button class="btn b" onclick="sysLog('[ Y4 ] Güç köprüsü — Kritik sensöre enerji aktarımı.','b')">GÜÇ KÖPRÜSÜ</button>
+    </div>
+    <div class="ab g" style="margin-top:8px;"><strong>OTOMATİK KENETLEME:</strong> Robotik kol taret besleme portuna otonom bağlanır.</div>
+    <div class="ab r"><strong>İSABET:</strong> Yönlendirilmiş paneller patlamayı yukarı verir — taretler korunur.</div>
+  </div></div>`;
+}
+
+// ═══════════════════════════════════════════
+//  I PANEL — 6 SOLDIER TRACKING
+// ═══════════════════════════════════════════
+function panelI(ca){
+  ca.innerHTML=`
+  <div class="ph"><div class="ph-id" style="color:var(--blue)">I KATMANI</div>
+    <div><div class="ph-name">PERSONEL TAKİP</div><div class="ph-cat">6 ASKER · HUD · HEADSET · DRONE · ENERJİ · SİLAH</div></div>
+    <div class="ph-right"><div class="pill b" id="i-pill">6/6 AKTİF</div></div></div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="swTab(this,'i-sol')">PERSONEL_DURUMU</div>
+    <div class="tab" onclick="swTab(this,'i-hud')">HUD_YAPISI</div>
+    <div class="tab" onclick="swTab(this,'i-cast')">YAYINLAR</div>
+  </div>
+  <div class="panel-body">
+    <div class="tc active" id="i-sol"><div id="i-inner" style="padding:6px 10px;"></div></div>
+    <div class="tc" id="i-hud"><div class="pad">
+      <div class="ct">HUD YAPISI (I1 HEADSET)</div>
+      <div class="g2">
+        <div class="card"><div class="ct">SAĞ GÖZ — KİNETİK (I2)</div>
+          <div class="ab b">Mermi sayacı · I2 manyetik sensör · Şarjör durumu</div>
+          <div class="ab b" style="margin-top:3px;">LRF menzil · Dinamik nişangah · Namlu ısısı</div>
+          <div class="ab r" style="margin-top:3px;">Son 5 mermi kırmızı + ses uyarısı</div>
+        </div>
+        <div class="card"><div class="ct">SOL GÖZ — KEŞİF (I3)</div>
+          <div class="ab b">Nano-Drone canlı görüntüsü · PiP köşe</div>
+          <div class="ab g" style="margin-top:3px;">A6 bağlantı · Öncelikli hedef çerçevesi</div>
+          <div class="ab a" style="margin-top:3px;">Geri çekilme hattı · Sektör ikazları</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="tc" id="i-cast"><div class="pad">
+      <div class="ct">TÜM PERSONELE YAYIN</div>
+      <div class="row">
+        <button class="btn b" onclick="sysLog('[ I YAYIN ] Kuzey sektörü — aktif tehdit. Siper alın.','b')">KUZEY TEHDİT</button>
+        <button class="btn r" onclick="sysLog('[ I YAYIN ] SESSİZLİK EMRİ — Tüm telsiz kesildi.','r')">SESSİZLİK EMRİ</button>
+        <button class="btn g" onclick="sysLog('[ I YAYIN ] Geri çekilme hattı güncellendi.','g')">GERİ ÇEKİLME</button>
+        <button class="btn a" onclick="sysLog('[ I YAYIN ] Tıbbi destek talep edildi. Y4 rotada.','a')">TIBBİ DESTEK</button>
+      </div>
+    </div></div>
+  </div>`;
+  updateSoldiers();
+}
+
+function updateSoldiers(){
+  const wrap=document.getElementById('i-inner');if(!wrap)return;
+  const pill=document.getElementById('i-pill');
+  const down=soldiers.filter(s=>s.status==='YARALANDI').length;
+  if(pill)pill.textContent=down>0?down+' YARALANDI':`${soldiers.length-down}/${soldiers.length} AKTİF`;
+  wrap.innerHTML=soldiers.map(s=>{
+    const bC=s.battery<30?'r':s.battery<60?'a':'g';
+    const aC=s.ammo<8?'r':s.ammo<15?'a':'g';
+    const hC=s.health<40?'r':s.health<70?'a':'g';
+    const pC=s.psych<40?'r':s.psych<70?'a':'g';
+    const sC=s.status==='AKTİF'?'g':s.status==='YEREL MOD'?'a':'r';
+    const depC=s.deployed?(s.returning?'a':'g'):'x';
+    const depLbl=s.deployed?(s.returning?'DÖNÜYOR':'SAHADA'):'KARAKOL';
+    return `<div class="sol ${s.status==='AKTİF'?'ok':s.status==='YARALANDI'?'down':'warn'}" style="${!s.deployed?'opacity:.7;border-left-color:var(--textd)':''}">
+      <div class="sol-h">
+        <div><div class="sol-cs">${s.callsign}</div><div class="sol-role">${s.role} · ${s.id}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+          <div class="sol-st ${sC}">${s.status}</div>
+          <div class="sol-st ${depC}" style="font-size:9px;">${depLbl}</div>
+        </div>
+      </div>
+      <div class="sol-m">
+        <div class="sol-mi"><div class="sol-mi-l">BATARYA</div><div class="sol-mi-v ${bC}">${Math.round(s.battery)}%</div></div>
+        <div class="sol-mi"><div class="sol-mi-l">MERMİ (I2)</div><div class="sol-mi-v ${aC}">${s.ammo}</div></div>
+        <div class="sol-mi"><div class="sol-mi-l">SAĞLIK</div><div class="sol-mi-v ${hC}">${s.health}%</div></div>
+        <div class="sol-mi"><div class="sol-mi-l">PSİKOLOJİ</div><div class="sol-mi-v ${pC}">${s.psych}%</div></div>
+      </div>
+      <div class="sol-tags">
+        <div class="sol-tag">MOD: ${s.mode}</div>
+        <div class="sol-tag">A6: ${s.a6Link?'BAĞLI':'KESİK'}</div>
+        <button class="${s.deployed?'btn a sm':'btn g sm'}" onclick="(()=>{const sol=soldiers.find(x=>x.id==='${s.id}');if(sol.deployed){sol.returning=true;sysLog('[ I ] '+sol.callsign+' geri çağrıldı.','a');}else{sol.deployed=true;sol.posX=WLD.cx+(Math.random()-.5)*60;sol.posY=WLD.cy+(Math.random()-.5)*60;sysLog('[ I ] '+sol.callsign+' sahaya salındı.','g');}updateSoldiers();})()">${s.deployed?'⬇ GERİ ÇAĞIR':'⬆ SAHAYA SAL'}</button>
+        <button class="btn b sm" onclick="(()=>{const sol=soldiers.find(x=>x.id==='${s.id}');const modes=['Normal','Füzyon Modu','Vektör Okları','NLOS Keşif'];const mi=modes.indexOf(sol.mode);sol.mode=modes[(mi+1)%modes.length];sysLog('[ I ] '+sol.callsign+' mod: '+sol.mode,'b');updateSoldiers()})()">MOD</button>
+        ${s.health<70?`<button class="btn a sm" onclick="(()=>{const sol=soldiers.find(x=>x.id==='${s.id}');sol.health=Math.min(100,sol.health+30);sysLog('[ I ] '+sol.callsign+' tıbbi destek.','g');updateSoldiers()})()">TIBBİ</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  PANEL MAP
+// ═══════════════════════════════════════════
+const PANELS={
+  A1:panelA1,A2:panelA2,A3:panelA3,A4:panelA4,A5:panelA5,
+  FUSION:panelFUSION,
+  E1:panelE1,E2:panelE2,E3:panelE3,
+  Y1:panelY1,Y2:panelY2,Y3:panelY3,Y4:panelY4,
+  I:panelI,
+};
+
+// ═══════════════════════════════════════════
+//  LOG & CLOCK
+// ═══════════════════════════════════════════
+const _logHistory=[];
+function sysLog(msg,cls=''){
+  const t=new Date().toLocaleTimeString('tr',{hour12:false});
+  const el=document.getElementById('log-msg');
+  if(el){
+    el.textContent=`[${t}] ${msg}`;
+    el.className='log-msg '+(cls||'');
+    el.style.animation='none';
+    el.offsetHeight; // reflow
+    el.style.animation='logFadeIn .3s ease';
+  }
+  _logHistory.unshift({t,msg,cls});
+  if(_logHistory.length>100)_logHistory.pop();
+  if(cls==='r'){const b=document.getElementById('tb-alert');if(b){b.classList.add('show');setTimeout(()=>b.classList.remove('show'),5000);}}
+}
+function trigAlert(){const b=document.getElementById('tb-alert');if(b){b.classList.add('show');setTimeout(()=>b.classList.remove('show'),6000);}}
+
+setInterval(()=>{
+  const el=document.getElementById('tb-clock');if(el)el.textContent=new Date().toLocaleTimeString('tr',{hour12:false});
+  // Update sidebar statuses
+  ['A1','A2','A3','A4','A5','FUSION','E1','E2','E3','Y1','Y2','Y3','Y4','I'].forEach(id=>{
+    const{t,c}=sbSt(id);
+    const el=document.getElementById('sbst-'+id);if(el){el.textContent=t;el.className='sb-st '+c;}
+  });
+},1000);
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+initSoldiers();
+buildNav();
+if(!physicalCanvas)buildPhysicalBase();
+if(!satelliteCanvas)buildSatelliteBase();
+buildSidebar();
+renderPanel(ST.sys);
+lastTs=performance.now();
+requestAnimationFrame(simLoop);
+
+
+// ═══════════════════════════════════════════
+//  MINIMAP RESIZE
+// ═══════════════════════════════════════════
+let mmW=260,mmH=240;
+function mmResizeToggle(){
+  const wrap=document.getElementById('mm-wrap');
+  if(!wrap)return;
+  if(mmW===260){mmW=480;mmH=400;}
+  else if(mmW===480){mmW=700;mmH=560;}
+  else{mmW=260;mmH=240;}
+  wrap.style.width=mmW+'px';wrap.style.height=mmH+'px';
+  const mc=document.getElementById('mm-canvas');
+  if(mc){mc.width=mmW-4;mc.height=mmH-52;}
+}
+(function(){
+  const handle=document.getElementById('mm-resize-handle');
+  const wrap=document.getElementById('mm-wrap');
+  if(!handle||!wrap)return;
+  let resizing=false,rsX=0,rsY=0,rsW=0,rsH=0;
+  handle.addEventListener('mousedown',ev=>{
+    ev.stopPropagation();ev.preventDefault();
+    resizing=true;rsX=ev.clientX;rsY=ev.clientY;
+    rsW=wrap.offsetWidth;rsH=wrap.offsetHeight;
+  });
+  document.addEventListener('mousemove',ev=>{
+    if(!resizing)return;
+    const nw=Math.max(180,rsW+(ev.clientX-rsX));
+    const nh=Math.max(160,rsH+(ev.clientY-rsY));
+    wrap.style.width=nw+'px';wrap.style.height=nh+'px';
+    const mc=document.getElementById('mm-canvas');
+    if(mc){mc.width=nw-4;mc.height=nh-52;}
+  });
+  document.addEventListener('mouseup',()=>resizing=false);
+  setTimeout(()=>{
+    const mc=document.getElementById('mm-canvas');
+    if(mc){mc.width=mmW-4;mc.height=mmH-52;}
+  },100);
+})();
+
+// ═══════════════════════════════════════════
+//  MAP VIEW (TAM EKRAN HARİTA)
+// ═══════════════════════════════════════════
+let mvZoomVal=1,mvOX=0,mvOY=0,mvType='topo';
+function openMapView(){
+  const ov=document.getElementById('mapview-overlay');
+  if(ov){ov.classList.add('open');setTimeout(()=>drawMapView(),50);}
+}
+function closeMapView(){
+  const ov=document.getElementById('mapview-overlay');
+  if(ov)ov.classList.remove('open');
+}
+function setMapType(t,btn){
+  mvType=t;
+  window.mmType=t;
+  document.querySelectorAll('.mvt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // sync minimap buttons
+  document.querySelectorAll('.mm-type-btn').forEach(b=>{b.style.background='#d4c89a';b.style.color='#5a4030';b.style.fontWeight='normal';});
+  const mb=document.querySelector(`.mm-type-btn[data-mt="${t}"]`);
+  if(mb){mb.style.background='#7a5020';mb.style.color='#fff8e0';mb.style.fontWeight='bold';}
+  drawMapView();
+}
+function mvZoom(factor){mvZoomVal=Math.max(.3,Math.min(5,mvZoomVal*factor));drawMapView();}
+function mvReset(){mvZoomVal=1;mvOX=0;mvOY=0;drawMapView();}
+
+function drawMapView(){
+  const mc=document.getElementById('mapview-canvas');if(!mc)return;
+  const box=document.getElementById('mapview-box');if(!box)return;
+  const hdrH=48+38; // header + typebar
+  mc.width=box.offsetWidth-4;
+  mc.height=box.offsetHeight-hdrH;
+  const ctx=mc.getContext('2d');
+  const CW=mc.width,CH=mc.height;
+  if(!topoCanvas)buildTopoBase();
+
+  // Draw base map based on type
+  ctx.save();
+  ctx.translate(mvOX,mvOY);
+  ctx.scale(mvZoomVal,mvZoomVal);
+
+  if(mvType==='topo'){
+    ctx.drawImage(topoCanvas,0,0,CW,CH);
+  } else if(mvType==='physical'){
+    // Use pre-built physicalCanvas — drawImage respects transform (pan/zoom works)
+    if(!physicalCanvas)buildPhysicalBase();
+    ctx.drawImage(physicalCanvas,0,0,CW,CH);
+    // Draw rivers as blue lines (drawn in transform space — moves with pan/zoom)
+    ctx.strokeStyle='rgba(80,140,220,0.8)';ctx.lineWidth=2;ctx.setLineDash([]);
+    [[55,0,52,8,48,15,44,22,40,30,36,42,32,58],[25,0,24,6,22,14,20,22,18,32,16,40,14,52]].forEach(pts=>{
+      ctx.beginPath();
+      for(let pi=0;pi<pts.length;pi+=2){
+        const rx=(pts[pi]/TERRAIN.W)*CW, ry=(pts[pi+1]/TERRAIN.H)*CH;
+        pi===0?ctx.moveTo(rx,ry):ctx.lineTo(rx,ry);
+      }
+      ctx.stroke();
+    });
+  } else if(mvType==='satellite'){
+    if(!satelliteCanvas)buildSatelliteBase();
+    ctx.drawImage(satelliteCanvas,0,0,CW,CH);
+    if(false){// keep block structure
+    const img2=ctx.createImageData(CW,CH);
+    for(let py=0;py<CH;py++)for(let px=0;px<CW;px++){
+      const tx2=Math.floor((px/CW)*TERRAIN.W),ty2=Math.floor((py/CH)*TERRAIN.H);
+      const txc=Math.max(0,Math.min(TERRAIN.W-1,tx2)),tyc=Math.max(0,Math.min(TERRAIN.H-1,ty2));
+      const elev=TERRAIN.data[tyc*TERRAIN.W+txc];
+      let r,g,b;
+      if(elev<5){r=30;g=60;b=90;}
+      else if(elev<80){r=35;g=80;b=45;}
+      else if(elev<200){r=42;g=95;b=40;}
+      else if(elev<350){r=90;g=110;b=55;}
+      else if(elev<500){r=110;g=95;b=65;}
+      else if(elev<650){r=140;g=120;b=90;}
+      else{r=200;g=195;b=190;}
+      // noise for realism
+      const n=(Math.random()-.5)*20;
+      const i2=(py*CW+px)*4;
+      img2.data[i2]=Math.max(0,Math.min(255,r+n));
+      img2.data[i2+1]=Math.max(0,Math.min(255,g+n));
+      img2.data[i2+2]=Math.max(0,Math.min(255,b+n));
+      img2.data[i2+3]=255;
+    }
+    ctx.putImageData(img2,0,0);
+  }
+  } else if(mvType==='radar'){
+    // Radar-style green-on-black
+    ctx.fillStyle='#000a06';ctx.fillRect(0,0,CW,CH);
+    // Radar concentric rings
+    const rcx=CW/2,rcy=CH/2;
+    for(let r=60;r<Math.max(CW,CH);r+=60){
+      ctx.strokeStyle='rgba(0,255,136,.08)';ctx.lineWidth=0.5;
+      ctx.beginPath();ctx.arc(rcx,rcy,r,0,Math.PI*2);ctx.stroke();
+    }
+    // Crosshair
+    ctx.strokeStyle='rgba(0,255,136,.12)';ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(rcx,0);ctx.lineTo(rcx,CH);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,rcy);ctx.lineTo(CW,rcy);ctx.stroke();
+    // Terrain elevation as radar reflectivity
+    for(let py=0;py<CH;py+=2)for(let px=0;px<CW;px+=2){
+      const tx2=Math.floor((px/CW)*TERRAIN.W),ty2=Math.floor((py/CH)*TERRAIN.H);
+      const txc=Math.max(0,Math.min(TERRAIN.W-1,tx2)),tyc=Math.max(0,Math.min(TERRAIN.H-1,ty2));
+      const elev=TERRAIN.data[tyc*TERRAIN.W+txc];
+      if(elev>100){
+        const intensity=Math.min(1,(elev-100)/700);
+        ctx.fillStyle=`rgba(0,${Math.floor(180+75*intensity)},${Math.floor(50+86*intensity)},${0.1+intensity*.25})`;
+        ctx.fillRect(px,py,2,2);
+      }
+    }
+    // Threat blips on radar
+    entities.filter(e=>e.state!=='killed').forEach(e=>{
+      const[ex,ey]=[(e.x/WLD.W)*CW*mvZoomVal+mvOX,(e.y/WLD.H)*CH*mvZoomVal+mvOY];
+      ctx.restore();ctx.save();
+      ctx.fillStyle=e.conf?'#ff2244':'#ffb700';
+      ctx.shadowColor=e.conf?'#ff2244':'#ffb700';ctx.shadowBlur=8;
+      ctx.beginPath();ctx.arc(ex,ey,5,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;ctx.fillStyle='rgba(0,255,136,.7)';
+      ctx.font='8px Share Tech Mono';ctx.fillText(e.id.replace('TGT-','T'),ex+7,ey+3);
+      ctx.translate(mvOX,mvOY);ctx.scale(mvZoomVal,mvZoomVal);
+    });
+  }
+  ctx.restore();
+
+  // Always draw entities on top (non-radar modes)
+  if(mvType!=='radar'){
+    function mv2c(wx,wy){return[(wx/WLD.W)*CW*mvZoomVal+mvOX,(wy/WLD.H)*CH*mvZoomVal+mvOY];}
+    // A3 nodes
+    A3N.forEach(n=>{
+      const[nx,ny]=mv2c(n.px,n.py);
+      ctx.fillStyle=n.alert?'#cc7700':'#1166dd';
+      ctx.fillRect(nx-3,ny-3,7,7);
+      ctx.fillStyle='rgba(20,50,150,0.8)';ctx.font='9px Share Tech Mono';ctx.textAlign='left';
+      ctx.fillText(n.id,nx+6,ny+3);
+    });
+    // Soldiers
+    soldiers.filter(s=>s.deployed).forEach(s=>{
+      const[sx,sy]=mv2c(s.posX,s.posY);
+      ctx.fillStyle=s.returning?'#cc7700':s.status==='YARALANDI'?'#cc0022':'#00aa44';
+      ctx.beginPath();ctx.arc(sx,sy,6,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=1.2;ctx.stroke();
+      if(s.returning){
+        // Draw dashed line to base
+        const[bx,by]=mv2c(WLD.cx,WLD.cy);
+        ctx.strokeStyle='rgba(204,119,0,.5)';ctx.lineWidth=.8;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+      }
+      ctx.fillStyle=s.returning?'#ffaa44':'rgba(200,255,200,.9)';
+      ctx.font='10px Share Tech Mono';ctx.textAlign='left';
+      ctx.fillText(s.callsign.replace('KARTAL-','K'),sx+8,sy+4);
+    });
+    // Y2 kamikaze drone in mapview
+    if(WPN.Y2.deployed&&WPN.Y2.target){
+      const[y2x,y2y]=mv2c(WPN.Y2.posX,WPN.Y2.posY);
+      ctx.fillStyle='#ff6600';ctx.shadowColor='#ff6600';ctx.shadowBlur=10;
+      ctx.beginPath();ctx.moveTo(y2x,y2y-10);ctx.lineTo(y2x-6,y2y+6);ctx.lineTo(y2x+6,y2y+6);ctx.closePath();ctx.fill();
+      ctx.shadowBlur=0;
+      ctx.strokeStyle='rgba(255,140,0,.9)';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.fillStyle='#ffaa00';ctx.font='10px Share Tech Mono';ctx.textAlign='left';ctx.fillText('Y2',y2x+8,y2y+4);
+      const tgt2=entities.find(x=>x.id===WPN.Y2.target);
+      if(tgt2){
+        const[tx2,ty2]=mv2c(tgt2.x,tgt2.y);
+        // flight trail
+        ctx.strokeStyle='rgba(255,100,0,.5)';ctx.setLineDash([5,4]);ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(y2x,y2y);ctx.lineTo(tx2,ty2);ctx.stroke();ctx.setLineDash([]);
+        // target reticle
+        ctx.strokeStyle='rgba(255,34,68,.8)';ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.arc(tx2,ty2,14,0,Math.PI*2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(tx2-20,ty2);ctx.lineTo(tx2+20,ty2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(tx2,ty2-20);ctx.lineTo(tx2,ty2+20);ctx.stroke();
+      }
+    }
+    // A4 drones in mapview (real positions)
+    if(SN.A4.deployed){
+      const[a4mx,a4my]=mv2c(SN.A4.airX,SN.A4.airY);
+      ctx.fillStyle='rgba(0,180,255,.95)';
+      ctx.beginPath();ctx.moveTo(a4mx,a4my-9);ctx.lineTo(a4mx+7,a4my);ctx.lineTo(a4mx,a4my+9);ctx.lineTo(a4mx-7,a4my);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.stroke();
+      // sensor range circle
+      ctx.strokeStyle='rgba(0,180,255,.18)';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.arc(a4mx,a4my,30*mvZoomVal,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle='#00ccff';ctx.font='10px Share Tech Mono';ctx.textAlign='left';ctx.fillText('A4-A',a4mx+10,a4my+4);
+      // trail to target
+      const[ttx,tty]=mv2c(a4AirTgt.x,a4AirTgt.y);
+      ctx.strokeStyle='rgba(0,180,255,.15)';ctx.lineWidth=.8;ctx.setLineDash([3,4]);
+      ctx.beginPath();ctx.moveTo(a4mx,a4my);ctx.lineTo(ttx,tty);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(SN.A4.groundDeployed){
+      const[g4mx,g4my]=mv2c(SN.A4.gndX,SN.A4.gndY);
+      ctx.fillStyle='rgba(60,200,80,.95)';ctx.fillRect(g4mx-6,g4my-6,13,13);
+      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.strokeRect(g4mx-6,g4my-6,13,13);
+      ctx.fillStyle='rgba(40,180,60,.95)';ctx.font='10px Share Tech Mono';ctx.textAlign='left';ctx.fillText('A4-G',g4mx+10,g4my+4);
+    }
+    // Threats
+    entities.filter(e=>e.state!=='killed').forEach(e=>{
+      const[ex,ey]=mv2c(e.x,e.y);
+      ctx.fillStyle=e.conf?'#ff2244':e.fs>50?'#ffb700':'#aa6600';
+      ctx.shadowColor=e.conf?'#ff2244':'#ffb700';ctx.shadowBlur=e.conf?8:4;
+      ctx.beginPath();ctx.arc(ex,ey,e.conf?7:5,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+      if(e.conf){ctx.strokeStyle='rgba(255,34,68,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ex,ey,12,0,Math.PI*2);ctx.stroke();}
+      ctx.fillStyle='rgba(255,80,80,.9)';ctx.font='9px Share Tech Mono';ctx.textAlign='left';
+      ctx.fillText(e.id.replace('TGT-','T'),ex+9,ey+3);
+    });
+    // Kill effects
+    killEffects.forEach(ke=>{
+      const[kex,key]=mv2c(ke.x,ke.y);
+      const alpha=ke.alpha||0;if(alpha<=0)return;
+      ctx.save();ctx.globalAlpha=alpha;
+      // Outer expanding ring
+      ctx.strokeStyle=ke.color;ctx.lineWidth=2.5;
+      ctx.shadowColor=ke.color;ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(kex,key,ke.radius*(CW*mvZoomVal/WLD.W)*1.5,0,Math.PI*2);ctx.stroke();
+      ctx.shadowBlur=0;
+      // Inner flash ring
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.globalAlpha=alpha*0.5;
+      ctx.beginPath();ctx.arc(kex,key,ke.radius*(CW*mvZoomVal/WLD.W)*0.6,0,Math.PI*2);ctx.stroke();
+      // Kill X marker
+      ctx.globalAlpha=alpha;
+      ctx.fillStyle=ke.color;ctx.font='bold 12px Share Tech Mono';ctx.textAlign='center';
+      ctx.fillText('✕ '+ke.label.replace('TGT-','T'),kex,key-ke.radius*(CW*mvZoomVal/WLD.W)*1.5-6);
+      ctx.restore();
+    });
+    // Karakol
+    const[kcx,kcy]=mv2c(WLD.cx,WLD.cy);
+    const ksz=14;
+    ctx.fillStyle='rgba(255,240,200,.95)';ctx.fillRect(kcx-ksz/2,kcy-ksz/2,ksz,ksz);
+    ctx.strokeStyle='#8b2200';ctx.lineWidth=2;ctx.strokeRect(kcx-ksz/2,kcy-ksz/2,ksz,ksz);
+    ctx.strokeStyle='#8b2200';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(kcx-ksz/2+3,kcy);ctx.lineTo(kcx+ksz/2-3,kcy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(kcx,kcy-ksz/2+3);ctx.lineTo(kcx,kcy+ksz/2-3);ctx.stroke();
+    ctx.fillStyle='rgba(120,40,10,0.8)';ctx.font='10px Share Tech Mono';ctx.textAlign='center';
+    ctx.fillText('KRK',kcx,kcy+ksz/2+12);
+    // ROE ring
+    const roeR=WPN.Y3.roeRange*(CW*mvZoomVal/WLD.W);
+    ctx.strokeStyle='rgba(255,34,68,.3)';ctx.setLineDash([6,4]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.arc(kcx,kcy,roeR,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  }
+  // Scale label
+  const scl=document.getElementById('mv-scl');
+  if(scl)scl.textContent='1:'+Math.round(4000/mvZoomVal)+'m';
+}
+// Mapview pan
+(function(){
+  let panning=false,panSX=0,panSY=0,panOX=0,panOY=0;
+  const mc=document.getElementById('mapview-canvas');
+  if(!mc)return;
+  mc.addEventListener('mousedown',ev=>{panning=true;panSX=ev.clientX;panSY=ev.clientY;panOX=mvOX;panOY=mvOY;});
+  mc.addEventListener('mousemove',ev=>{if(!panning)return;mvOX=panOX+(ev.clientX-panSX);mvOY=panOY+(ev.clientY-panSY);drawMapView();});
+  mc.addEventListener('mouseup',()=>panning=false);
+  mc.addEventListener('wheel',ev=>{ev.preventDefault();mvZoom(ev.deltaY<0?1.1:.91);},{passive:false});
+})();
+
+// ═══════════════════════════════════════════
+//  RADIO / TELSIZ SİSTEMİ
+// ═══════════════════════════════════════════
+let radioCh='TAKIM';
+const radioContacts={
+  'TAKIM':['KARTAL-1','KARTAL-2','KARTAL-3','KARTAL-4','KARTAL-5','KARTAL-6'],
+  'KOMUTA':['KRK-KOMUTA','BÖLGE-TABYASİ'],
+  'ACİL':['TAHLİYE','TIBBİ-EKİP'],
+  'K1':['KARTAL-1'],
+  'K2':['KARTAL-2'],
+};
+const radioResponses={
+  'TAKIM':['Anlıyorum, devam ediyor.','Pozisyon korunuyor.','Tespit yok, sektör temiz.','Kuzey sektörü gözlem altında.','Silahlar hazır.'],
+  'KOMUTA':['Durum raporu alındı.','Destek koordine ediliyor.','Onay verildi, devam edin.','Raporunuz kayıt altına alındı.'],
+  'ACİL':['Tahliye rotası hazır.','Tıbbi ekip yolda, 8 dakika.','LZ koordinatları alındı.'],
+  'K1':['K1 anlıyor, pozisyonum sabit.','Hedef görüşte değil.'],
+  'K2':['K2 burada, tamam.','Sektor temiz, devam ediyorum.'],
+};
+function selectRadioCh(btn,ch){
+  radioCh=ch;
+  document.querySelectorAll('.radio-ch').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  addRadioMsg('['+ch+'] KANAL DEĞİŞTİRİLDİ','sys');
+}
+function addRadioMsg(text,type){
+  const body=document.getElementById('radio-body');if(!body)return;
+  const el=document.createElement('div');
+  const t=new Date().toLocaleTimeString('tr',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.className='radio-msg '+type;
+  el.textContent='['+t+'] '+text;
+  body.appendChild(el);
+  body.scrollTop=body.scrollHeight;
+  // keep max 60 messages
+  while(body.children.length>60)body.removeChild(body.firstChild);
+}
+function sendRadio(){
+  const inp=document.getElementById('radio-text');if(!inp||!inp.value.trim())return;
+  const msg=inp.value.trim();inp.value='';
+  const contacts=radioContacts[radioCh]||['PERSONEL'];
+  addRadioMsg('[SEN→'+radioCh+'] '+msg,'out');
+  // Simulate incoming reply after delay
+  setTimeout(()=>{
+    const responses=radioResponses[radioCh]||['Anlaşıldı.'];
+    const contact=contacts[Math.floor(Math.random()*contacts.length)];
+    const resp=responses[Math.floor(Math.random()*responses.length)];
+    addRadioMsg('['+contact+'→'+radioCh+'] '+resp,'in');
+  },1200+Math.random()*2000);
+}
+function toggleRadio(){
+  const wrap=document.getElementById('radio-wrap');
+  if(!wrap)return;
+  wrap.style.display=wrap.style.display==='none'?'block':'none';
+}
+// Radio drag
+(function(){
+  const hdr=document.getElementById('radio-hdr'),wrap=document.getElementById('radio-wrap');
+  if(!hdr||!wrap)return;
+  let drag=false,dx=0,dy=0,wx=0,wy=0;
+  hdr.addEventListener('mousedown',ev=>{
+    drag=true;dx=ev.clientX;dy=ev.clientY;
+    const r=wrap.getBoundingClientRect();wx=r.left;wy=r.top;
+  });
+  document.addEventListener('mousemove',ev=>{
+    if(!drag)return;
+    wrap.style.left=(wx+ev.clientX-dx)+'px';
+    wrap.style.bottom='auto';
+    wrap.style.top=(wy+ev.clientY-dy)+'px';
+  });
+  document.addEventListener('mouseup',()=>drag=false);
+})();
+// Periodic incoming radio messages
+setInterval(()=>{
+  const active=entities.filter(e=>e.state==='approaching'&&e.conf);
+  const wrap=document.getElementById('radio-wrap');
+  if(!wrap||wrap.style.display==='none')return;
+  if(active.length>0&&Math.random()<0.35){
+    const e=active[Math.floor(Math.random()*active.length)];
+    const tt=TT[e.ti];
+    const msgs=[
+      `KARTAL-1: ${tt.label} ${e.id} görsel teyit — ${Math.round(e.dist)}m`,
+      `KARTAL-3: Hareket ${Math.round(Math.atan2(e.y-WLD.cy,e.x-WLD.cx)*180/Math.PI+180)}° sektöründen`,
+      `KARTAL-2: ${e.id} yaklaşıyor, ROE onayı bekliyorum`,
+      `KRK-KOMUTA: ${e.id} angajman onaylandı, devam edin`,
+    ];
+    addRadioMsg(msgs[Math.floor(Math.random()*msgs.length)],'in');
+  } else if(Math.random()<0.1){
+    const quietMsgs=[
+      'KARTAL-4: Sektör temiz, devriye devam ediyor.',
+      'KARTAL-6: Batarya %'+Math.round(soldiers[5]?.battery||80)+', nominal.',
+      'KRK-KOMUTA: Hava durumu nominal. Görüş açık.',
+      'KARTAL-1: Kuzey perdesinde hareket yok.',
+    ];
+    addRadioMsg(quietMsgs[Math.floor(Math.random()*quietMsgs.length)],'in');
+  }
+},8000);
+// Initial radio messages
+setTimeout(()=>{
+  addRadioMsg('SİSTEM: Telsiz sistemi aktif. Tüm kanallar açık.','sys');
+  addRadioMsg('KRK-KOMUTA: Tüm birimler, günlük görev başladı. Dikkatli olun.','in');
+  addRadioMsg('KARTAL-1: Anlıyorum, pozisyondayım.','in');
+},500);
+
+// ═══════════════════════════════════════════
+//  MINIMAP ZOOM BUG FIX — clamp zoom correctly
+// ═══════════════════════════════════════════
+function mmZ(d){
+  mmZoom=Math.max(.4,Math.min(4,mmZoom+d*.35));
+  const s=document.getElementById('mm-scl');
+  if(s)s.textContent='1:'+Math.round(4000/mmZoom)+'m';
+}
+
+</script>
+</body>
+</html>
